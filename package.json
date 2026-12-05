@@ -4,12 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/generate-photo-manifest.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/generate-photo-manifest.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@emailjs/browser": "^5.0.3",
     "gsap": "^3.15.1",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

@@ -1,0 +1,178 @@
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(4, 4, 6, 0.96);
+  backdrop-filter: blur(22px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(16px, 2.5vw, 28px) clamp(16px, 3.5vw, 40px);
+  color: #f2f2ef;
+}
+
+.photo-lightbox__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.photo-lightbox__counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: rgba(242, 242, 239, 0.72);
+}
+
+.photo-lightbox__divider {
+  color: rgba(170, 136, 255, 0.75);
+}
+
+.photo-lightbox__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(15, 15, 18, 0.72);
+  color: #f2f2ef;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.photo-lightbox__close:hover {
+  border-color: #aa88ff;
+  color: #d6c5ff;
+}
+
+.photo-lightbox__stage {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding: 16px 0;
+}
+
+.photo-lightbox__figure {
+  max-width: min(1180px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.photo-lightbox__image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100svh - 175px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  background: #050507;
+}
+
+.photo-lightbox__caption {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.photo-lightbox__caption-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.photo-lightbox__title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(16px, 1.8vw, 21px);
+  font-weight: 500;
+  color: #f2f2ef;
+}
+
+.photo-lightbox__series {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 239, 0.56);
+}
+
+.photo-lightbox__caption-meta {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #c6b0ff;
+}
+
+.photo-lightbox__nav {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 18, 0.72);
+  color: #f2f2ef;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.photo-lightbox__nav:hover {
+  border-color: #aa88ff;
+  background: rgba(170, 136, 255, 0.14);
+  color: #ffffff;
+}
+
+.photo-lightbox__mobile-controls {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .photo-lightbox__nav {
+    display: none;
+  }
+
+  .photo-lightbox__image {
+    max-height: calc(100svh - 210px);
+  }
+
+  .photo-lightbox__mobile-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+  }
+
+  .photo-lightbox__mobile-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 15, 18, 0.8);
+    color: #f2f2ef;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    cursor: pointer;
+  }
+
+  .photo-lightbox__mobile-btn:active {
+    border-color: #aa88ff;
+  }
+}

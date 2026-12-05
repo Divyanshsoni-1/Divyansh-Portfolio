@@ -1,5 +1,13 @@
-import heroPortrait from "./assets/hero-portrait.webp.jpg";
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
+import HomeHero from "./components/HomeHero";
+import PhotographyPage from "./pages/PhotographyPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+import SocialMediaPage from "./pages/SocialMediaPage";
+import VideographyPage from "./pages/VideographyPage";
+import TechPage from "./pages/TechPage";
+import ExperiencePage from "./pages/ExperiencePage";
+import SkillsPage from "./pages/SkillsPage";
 import "./App.css";
 
 const sections = [
@@ -14,100 +22,120 @@ const sections = [
   { name: "Contact", path: "/contact" },
 ];
 
+function AppShell() {
+  const { pathname } = useLocation();
 
-function Home() {
+  if (pathname === "/") {
+    return (
+      <Routes>
+        <Route path="/" element={<HomeHero sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/photography") {
+    return (
+      <Routes>
+        <Route path="/photography" element={<PhotographyPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/about") {
+    return (
+      <Routes>
+        <Route path="/about" element={<AboutPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/contact") {
+    return (
+      <Routes>
+        <Route path="/contact" element={<ContactPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/social-media") {
+    return (
+      <Routes>
+        <Route path="/social-media" element={<SocialMediaPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/videography") {
+    return (
+      <Routes>
+        <Route path="/videography" element={<VideographyPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/tech") {
+    return (
+      <Routes>
+        <Route path="/tech" element={<TechPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/experience") {
+    return (
+      <Routes>
+        <Route path="/experience" element={<ExperiencePage sections={sections} />} />
+      </Routes>
+    );
+  }
+
+  if (pathname === "/skills") {
+    return (
+      <Routes>
+        <Route path="/skills" element={<SkillsPage sections={sections} />} />
+      </Routes>
+    );
+  }
+
   return (
-    <main className="hero-section">
-      <div className="hero-content">
-        <p className="eyebrow">CREATIVE PROFESSIONAL · TECH ENTHUSIAST</p>
+    <div className="app-shell">
+      <header className="topbar">
+        <NavLink to="/" className="brand">DS<span>.</span></NavLink>
+        <span className="availability">PORTFOLIO · 2026</span>
+      </header>
 
-        <h1>
-          DIVYANSH
-          <br />
-          SONI<span>.</span>
-        </h1>
+      <Routes>
+        <Route path="/" element={<HomeHero sections={sections} />} />
+        <Route path="/about" element={<AboutPage sections={sections} />} />
+        <Route path="/photography" element={<PhotographyPage sections={sections} />} />
+        <Route path="/social-media" element={<SocialMediaPage sections={sections} />} />
+        <Route path="/videography" element={<VideographyPage sections={sections} />} />
+        <Route path="/tech" element={<TechPage sections={sections} />} />
+        <Route path="/skills" element={<SkillsPage sections={sections} />} />
+        <Route path="/experience" element={<ExperiencePage sections={sections} />} />
+        <Route path="/contact" element={<ContactPage sections={sections} />} />
+      </Routes>
 
-        <p className="hero-description">
-          I create visual stories, build digital experiences
-          and bring creative ideas to life through technology.
-        </p>
-
-        <div className="hero-tags">
-          <span>Photography</span>
-          <span>Social Media</span>
-          <span>Videography</span>
-          <span>Technology</span>
-        </div>
-
-        <div className="hero-actions">
-          <a href="/photography" className="hero-button">
-            EXPLORE MY WORK ↗
-          </a>
-          <a href="/contact" className="hero-contact">
-            LET'S CONNECT
-          </a>
-        </div>
-
-        <p className="hero-index">PORTFOLIO — 2026</p>
-      </div>
-
-      <div className="hero-image-wrap">
-        <img
-          src={heroPortrait}
-          alt="Divyansh Soni"
-          className="hero-image"
-        />
-        <span className="image-caption">JAIPUR, INDIA — CREATIVE JOURNEY</span>
-      </div>
-    </main>
-  );
-}
-
-
-function SectionPage({ title, description }) {
-  return (
-    <main className="page section-page">
-      <p className="eyebrow">EXPLORE MY WORK</p>
-      <h1>{title}<span>.</span></h1>
-      <p className="intro">{description}</p>
-    </main>
+      <nav className="bottom-nav">
+        {sections.map((section) => (
+          <NavLink
+            key={section.path}
+            to={section.path}
+            end={section.path === "/"}
+            className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
+          >
+            {section.name}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
   );
 }
 
 function App() {
   return (
     <BrowserRouter>
-      <div className="app-shell">
-        <header className="topbar">
-          <NavLink to="/" className="brand">DS<span>.</span></NavLink>
-          <span className="availability">PORTFOLIO · 2026</span>
-        </header>
-
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<SectionPage title="About Me" description="My journey, background and creative approach." />} />
-          <Route path="/photography" element={<SectionPage title="Photography" description="A collection of moments, stories and perspectives." />} />
-          <Route path="/social-media" element={<SectionPage title="Social Media Management" description="Strategy, content, community and brand growth." />} />
-          <Route path="/videography" element={<SectionPage title="Videography" description="Visual storytelling through motion." />} />
-          <Route path="/tech" element={<SectionPage title="Tech & Development" description="Code, technology, data science and projects." />} />
-          <Route path="/skills" element={<SectionPage title="Creative Skills" description="My creative tools, editing workflow and technical skills." />} />
-          <Route path="/experience" element={<SectionPage title="Experience" description="My work, collaborations and milestones." />} />
-          <Route path="/contact" element={<SectionPage title="Let's Connect" description="Have a project or collaboration in mind? Let's talk." />} />
-        </Routes>
-
-        <nav className="bottom-nav">
-          {sections.map((section) => (
-            <NavLink
-              key={section.path}
-              to={section.path}
-              end={section.path === "/"}
-              className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}
-            >
-              {section.name}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
+      <AppShell />
     </BrowserRouter>
   );
 }

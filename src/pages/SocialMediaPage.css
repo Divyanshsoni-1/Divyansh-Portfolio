@@ -1,0 +1,810 @@
+.social-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: #000000;
+  color: #f2f2ef;
+}
+
+/* Shared Topbar matching AboutPage, PhotographyPage & ContactPage */
+.social-page__topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(18px, 2.5vw, 28px) clamp(20px, 4vw, 48px);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.65) 75%, rgba(0, 0, 0, 0) 100%);
+  backdrop-filter: blur(8px);
+}
+
+.social-page__topbar-left,
+.social-page__topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.social-page__wordmark {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #f2f2ef;
+  transition: color 0.25s ease;
+}
+
+.social-page__wordmark:hover {
+  color: #aa88ff;
+}
+
+.social-page__home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(242, 242, 239, 0.72);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.social-page__home-link:hover {
+  border-color: rgba(170, 136, 255, 0.65);
+  background: rgba(170, 136, 255, 0.1);
+  color: #ffffff;
+}
+
+.social-page__year {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 239, 0.64);
+}
+
+.social-page__menu-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(12, 12, 14, 0.55);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.social-page__menu-btn:hover {
+  border-color: rgba(170, 136, 255, 0.65);
+  background: rgba(170, 136, 255, 0.12);
+}
+
+.social-page__menu-icon {
+  width: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.social-page__menu-icon span {
+  display: block;
+  height: 1.5px;
+  width: 100%;
+  background-color: #f2f2ef;
+}
+
+.social-page__menu-icon span:last-child {
+  width: 72%;
+  margin-left: auto;
+}
+
+/* Container & Shared Typography */
+.social-page__container {
+  flex: 1;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 52px) clamp(20px, 4vw, 48px) 84px;
+}
+
+.social-page__serif-accent {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  color: #c6b0ff;
+}
+
+.social-page__dot {
+  color: #aa88ff;
+}
+
+.social-page__sep {
+  color: rgba(170, 136, 255, 0.8);
+}
+
+/* 1. Hero */
+.social-page__hero {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 3vw, 32px);
+  padding-bottom: clamp(44px, 6.5vw, 84px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.social-page__eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  color: #aa88ff;
+}
+
+.social-page__heading {
+  max-width: 1060px;
+  font-size: clamp(38px, 6.1vw, 88px);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: #f2f2ef;
+}
+
+.social-page__hero-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 36px;
+  margin-top: 4px;
+}
+
+.social-page__subtitle {
+  max-width: 540px;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.68;
+  color: rgba(237, 237, 235, 0.72);
+}
+
+.social-page__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.social-page__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.social-page__btn--primary {
+  background: #f2f2ef;
+  border: 1px solid #f2f2ef;
+  color: #09090b;
+}
+
+.social-page__btn--primary:hover {
+  background: #aa88ff;
+  border-color: #aa88ff;
+  color: #09090b;
+  transform: translateY(-2px);
+}
+
+.social-page__btn--secondary {
+  background: rgba(14, 14, 18, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f2f2ef;
+}
+
+.social-page__btn--secondary:hover {
+  border-color: #aa88ff;
+  color: #d6c5ff;
+  transform: translateY(-2px);
+}
+
+.social-page__hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: rgba(242, 242, 239, 0.5);
+}
+
+/* Shared Section Spacing */
+.social-page__section {
+  padding: clamp(52px, 7.5vw, 96px) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.social-page__section--work {
+  scroll-margin-top: 88px;
+}
+
+.social-page__section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.social-page__section-index {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: #aa88ff;
+}
+
+.social-page__section-title {
+  max-width: 780px;
+  font-size: clamp(28px, 3.8vw, 50px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #f2f2ef;
+}
+
+/* 2. What I Do — Minimal Hairline Editorial Matrix */
+.social-page__services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.social-page__service-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(24px, 2.8vw, 34px);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.social-page__service-item:hover {
+  background-color: rgba(170, 136, 255, 0.04);
+}
+
+.social-page__service-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  color: #c6b0ff;
+}
+
+.social-page__service-title {
+  font-size: clamp(18px, 1.55vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #f2f2ef;
+}
+
+.social-page__service-desc {
+  font-size: 14px;
+  line-height: 1.68;
+  color: rgba(237, 237, 235, 0.66);
+}
+
+/* 3. Selected Work / Experience — Distinct Editorial Layouts */
+.social-page__work-layout {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 2.5vw, 28px);
+}
+
+.social-page__case {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 16, 0.65);
+  transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.social-page__case:hover {
+  border-color: rgba(170, 136, 255, 0.5);
+  background: rgba(15, 14, 21, 0.78);
+}
+
+/* A. Flagship Two-Column Editorial Case (THE EVENTUM) */
+.social-page__case--featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 56px);
+  padding: clamp(26px, 3.6vw, 44px);
+  border-top: 2px solid rgba(170, 136, 255, 0.7);
+}
+
+.social-page__case-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.social-page__case-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.social-page__case-index {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 18px;
+  color: #c6b0ff;
+}
+
+.social-page__case-role {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(242, 242, 239, 0.6);
+}
+
+.social-page__case-title {
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #f2f2ef;
+}
+
+.social-page__case-context {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #d7c9ff;
+}
+
+.social-page__case-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.social-page__ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: #f2f2ef;
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+.social-page__ext-link--primary {
+  background: #f2f2ef;
+  border-color: #f2f2ef;
+  color: #09090b;
+}
+
+.social-page__ext-link:hover {
+  border-color: #aa88ff;
+  background: rgba(170, 136, 255, 0.14);
+  color: #ffffff;
+}
+
+.social-page__ext-link--primary:hover {
+  background: #aa88ff;
+  border-color: #aa88ff;
+  color: #09090b;
+}
+
+.social-page__case-detail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding-left: clamp(20px, 3vw, 40px);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.social-page__detail-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: rgba(170, 136, 255, 0.85);
+}
+
+.social-page__case-desc {
+  font-size: 14.5px;
+  line-height: 1.74;
+  color: rgba(237, 237, 235, 0.74);
+}
+
+.social-page__focus-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.social-page__focus-tags li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  color: rgba(242, 242, 239, 0.82);
+}
+
+/* B & C Asymmetric Pairing */
+.social-page__work-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(20px, 2.5vw, 28px);
+}
+
+.social-page__case--compact,
+.social-page__case--reported {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 36px);
+}
+
+.social-page__case--compact {
+  background: transparent;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.social-page__case--compact .social-page__focus-tags {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+/* Temple Trust Reported Outcome Box */
+.social-page__reported-box {
+  margin-top: auto;
+  padding: 18px 20px;
+  border: 1px solid rgba(170, 136, 255, 0.34);
+  background: rgba(170, 136, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.social-page__reported-eyebrow {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #c6b0ff;
+}
+
+.social-page__reported-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.social-page__reported-figures strong {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 500;
+  color: #f2f2ef;
+  line-height: 1.1;
+}
+
+.social-page__reported-figures span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: rgba(242, 242, 239, 0.66);
+}
+
+.social-page__reported-note {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: rgba(237, 237, 235, 0.56);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+/* 4. My Workflow */
+.social-page__workflow {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.social-page__workflow-step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.social-page__workflow-card {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 22px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 16, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.social-page__workflow-card:hover {
+  border-color: rgba(170, 136, 255, 0.55);
+  transform: translateY(-2px);
+}
+
+.social-page__workflow-index {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: #aa88ff;
+}
+
+.social-page__workflow-label {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #f2f2ef;
+}
+
+.social-page__workflow-arrow {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: rgba(170, 136, 255, 0.72);
+}
+
+/* 5. Approach */
+.social-page__approach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: start;
+}
+
+.social-page__approach-grid .social-page__section-header {
+  margin-bottom: 0;
+}
+
+.social-page__approach-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.social-page__approach-body p {
+  font-size: clamp(15px, 1.3vw, 17px);
+  line-height: 1.82;
+  color: rgba(237, 237, 235, 0.76);
+}
+
+.social-page__approach-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.social-page__approach-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13.5px;
+  color: rgba(242, 242, 239, 0.88);
+}
+
+.social-page__approach-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65em;
+  width: 6px;
+  height: 1px;
+  background-color: #aa88ff;
+}
+
+/* 6. Closing CTA */
+.social-page__cta-section {
+  padding: clamp(56px, 8vw, 108px) 0 clamp(24px, 3vw, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.social-page__cta-title {
+  max-width: 780px;
+  font-size: clamp(32px, 4.8vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #f2f2ef;
+}
+
+.social-page__cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+/* Footer */
+.social-page__footer {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 28px clamp(20px, 4vw, 48px) 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: rgba(242, 242, 239, 0.54);
+}
+
+.social-page__footer-home {
+  color: #f2f2ef;
+  transition: color 0.25s ease;
+}
+
+.social-page__footer-home:hover {
+  color: #aa88ff;
+}
+
+/* Navigation Drawer Overlay */
+.social-page__drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(5, 5, 7, 0.94);
+  backdrop-filter: blur(22px);
+  padding: clamp(22px, 3vw, 36px) clamp(20px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.social-page__drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.social-page__drawer-close {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2f2ef;
+  padding: 9px 16px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.social-page__drawer-close:hover {
+  border-color: #aa88ff;
+  color: #d6c5ff;
+}
+
+.social-page__drawer-nav {
+  margin: auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 32px;
+  max-width: 960px;
+}
+
+.social-page__drawer-link {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(22px, 2.8vw, 34px);
+  color: rgba(242, 242, 239, 0.72);
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.social-page__drawer-link:hover,
+.social-page__drawer-link.is-active {
+  color: #ffffff;
+  border-color: rgba(170, 136, 255, 0.55);
+  transform: translateX(6px);
+}
+
+.social-page__drawer-link.is-active {
+  color: #c6b0ff;
+}
+
+.social-page__drawer-index {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(170, 136, 255, 0.75);
+}
+
+/* Tablet */
+@media (max-width: 1023px) {
+  .social-page__services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .social-page__case--featured,
+  .social-page__work-pair,
+  .social-page__approach-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .social-page__case-detail {
+    padding-left: 0;
+    padding-top: 20px;
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .social-page__workflow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .social-page__workflow-arrow {
+    display: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .social-page__topbar-left,
+  .social-page__topbar-right {
+    gap: 10px;
+  }
+
+  .social-page__wordmark {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .social-page__year {
+    display: none;
+  }
+
+  .social-page__home-link {
+    padding: 6px 10px;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+  }
+
+  .social-page__services-grid,
+  .social-page__workflow,
+  .social-page__approach-list,
+  .social-page__reported-figures {
+    grid-template-columns: 1fr;
+  }
+}
