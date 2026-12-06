@@ -10,17 +10,18 @@ import './HomeHero.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+
 const TICKER_ITEMS = [
   'PHOTOGRAPHY',
-  'SOCIAL MEDIA STRATEGY',
+  'SOCIAL MEDIA MANAGEMENT',
+  'VIDEOGRAPHY',
+  'TECHNOLOGY & DEVELOPMENT',
   'VISUAL STORYTELLING',
   'FRAUDGUARD ML',
-  'VIDEOGRAPHY',
-  'CREATIVE DIRECTION',
-  'TECHNOLOGY & DATA',
 ];
 
-const FRAUDGUARD_STACK = ['Python', 'Streamlit', 'Scikit-learn', 'SHAP', 'Plotly', 'SQLite'];
+const IDENTITY_ROLES = ['PHOTOGRAPHER', 'DIGITAL CREATOR', 'DEVELOPER'];
 
 const SOCIAL_CASES = [
   { name: 'The Eventum', role: 'Social Media Manager' },
@@ -28,15 +29,30 @@ const SOCIAL_CASES = [
   { name: 'Temple Trust', role: 'Content Strategy & Growth' },
 ];
 
+const TECH_STACK = ['Python', 'React', 'Streamlit', 'Scikit-learn', 'SHAP', 'SQLite'];
+
 export default function HomeHero({ sections = [] }) {
   const pageRef = useRef(null);
   const heroStageRef = useRef(null);
   const progressBarRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   const featuredPhoto = useMemo(
     () =>
       PHOTO_COLLECTION.find((photo) => photo.id === FEATURED_PHOTO_ID) || PHOTO_COLLECTION[0],
+    []
+  );
+
+  const concertStill = useMemo(
+    () =>
+      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5745') ||
+      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5535') ||
+      PHOTO_COLLECTION[0],
     []
   );
 
@@ -46,6 +62,13 @@ export default function HomeHero({ sections = [] }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (event) => setReducedMotion(event.matches);
+    motionQuery.addEventListener('change', handleChange);
+    return () => motionQuery.removeEventListener('change', handleChange);
   }, []);
 
   useEffect(() => {
@@ -71,10 +94,7 @@ export default function HomeHero({ sections = [] }) {
 
   useEffect(() => {
     const pageEl = pageRef.current;
-    if (!pageEl) return undefined;
-
-    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motionQuery.matches) return undefined;
+    if (!pageEl || reducedMotion) return undefined;
 
     let handlePointerMove = null;
     let handlePointerLeave = null;
@@ -151,13 +171,13 @@ export default function HomeHero({ sections = [] }) {
       }
       ctx.revert();
     };
-  }, []);
+  }, [reducedMotion]);
 
   const handleScrollDown = (event) => {
     event.preventDefault();
     const target = document.getElementById('after-hero');
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
@@ -168,24 +188,34 @@ export default function HomeHero({ sections = [] }) {
         <div ref={progressBarRef} className="home-signature__progress-fill" />
       </div>
 
-      {/* Minimal Floating Editorial INDEX Trigger (Top-Right) */}
+      {/* Viewfinder HUD Circular MENU Trigger (Top-Right) */}
       <button
         type="button"
-        className="home-signature__index-btn"
+        className="home-vf__menu-btn"
         onClick={() => setMenuOpen((prev) => !prev)}
         aria-expanded={menuOpen}
         aria-controls="hero-nav-drawer"
-        aria-label={menuOpen ? 'Close navigation index' : 'Open navigation index'}
+        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
       >
-        <span className="home-signature__index-dot" aria-hidden="true" />
-        <span className="home-signature__index-label">INDEX</span>
-        <span className="home-signature__index-expand" aria-hidden="true">
-          <span>EXPLORE</span>
+        <span className="home-vf__bracket home-vf__bracket--tl" aria-hidden="true" />
+        <span className="home-vf__bracket home-vf__bracket--tr" aria-hidden="true" />
+        <span className="home-vf__bracket home-vf__bracket--bl" aria-hidden="true" />
+        <span className="home-vf__bracket home-vf__bracket--br" aria-hidden="true" />
+
+        <span className="home-vf__circle">
+          <span className="home-vf__tick home-vf__tick--n" aria-hidden="true" />
+          <span className="home-vf__tick home-vf__tick--s" aria-hidden="true" />
+          <span className="home-vf__tick home-vf__tick--w" aria-hidden="true" />
+          <span className="home-vf__tick home-vf__tick--e" aria-hidden="true" />
+
+          <span className="home-vf__btn-content">
+            <span className="home-vf__reticle-dot" aria-hidden="true" />
+            <span className="home-vf__menu-text">MENU</span>
+          </span>
         </span>
-        <span className="home-signature__index-plus" aria-hidden="true">+</span>
       </button>
 
-      {/* 1. HERO SECTION */}
+      {/* 1. ARTISTIC HERO SECTION */}
       <section className="hero-editorial" aria-label="Introduction">
         <div className="hero-editorial__canvas" aria-hidden="true">
           <ParticleScene />
@@ -193,19 +223,38 @@ export default function HomeHero({ sections = [] }) {
 
         <div className="hero-editorial__vignette" aria-hidden="true" />
 
+        {/* Subtle outer viewfinder frame corners */}
+        <div className="hero-editorial__vf-frame" aria-hidden="true">
+          <span className="hero-editorial__vf-corner hero-editorial__vf-corner--bl" />
+          <span className="hero-editorial__vf-corner hero-editorial__vf-corner--br" />
+        </div>
+
         <div ref={heroStageRef} className="hero-editorial__shell">
           <div className="hero-editorial__stage">
             <div className="hero-editorial__main">
-              <p className="hero-editorial__eyebrow hero-editorial__reveal">
-                <span className="hero-editorial__eyebrow-dot" aria-hidden="true" />
-                <span>CREATIVE MIND / JAIPUR, INDIA</span>
-              </p>
-
               <div className="hero-editorial__signature hero-editorial__name-reveal">
                 <span className="hero-editorial__sig-first">DIVYANSH</span>{' '}
                 <em className="hero-editorial__sig-last">Soni</em>
                 <span className="hero-editorial__sig-dot">.</span>
               </div>
+
+              <p className="hero-editorial__location-sub hero-editorial__reveal">JAIPUR, INDIA</p>
+
+              <ul
+                className="hero-editorial__roles hero-editorial__reveal"
+                aria-label="Creative disciplines"
+              >
+                {IDENTITY_ROLES.map((role, idx) => (
+                  <li key={role} className="hero-editorial__role-item">
+                    {idx > 0 && (
+                      <span className="hero-editorial__role-sep" aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                    <span>{role}</span>
+                  </li>
+                ))}
+              </ul>
 
               <h1 className="hero-editorial__headline hero-editorial__reveal">
                 <span className="hero-editorial__headline-top">CREATING</span>{' '}
@@ -216,7 +265,7 @@ export default function HomeHero({ sections = [] }) {
               </h1>
 
               <p className="hero-editorial__subtitle hero-editorial__reveal">
-                Photography, social media, visual storytelling and technology.
+                Where unscripted frames, social culture, motion and intelligent code converge.
               </p>
 
               <div className="hero-editorial__actions hero-editorial__reveal">
@@ -236,7 +285,7 @@ export default function HomeHero({ sections = [] }) {
           </div>
 
           <footer className="hero-editorial__footer hero-editorial__reveal">
-            <span className="hero-editorial__location">26.9124° N, 75.7873° E</span>
+            <span className="hero-editorial__location">26.9124° N · 75.7873° E</span>
 
             <a
               href="#after-hero"
@@ -264,29 +313,29 @@ export default function HomeHero({ sections = [] }) {
         </div>
       </div>
 
-      {/* 3. SELECTED WORK PREVIEW */}
+      {/* 3. FOUR CREATIVE DISCIPLINES — SELECTED WORK */}
       <section
         className="home-showcase home-signature__scroll-reveal"
         aria-labelledby="selected-work-heading"
       >
         <div className="home-showcase__head">
           <div>
-            <span className="home-section__kicker">01 // SELECTED WORK</span>
+            <span className="home-section__kicker">01 // SELECTED DISCIPLINES</span>
             <h2 id="selected-work-heading" className="home-section__title">
-              Across lens, <em className="home-section__serif">channels</em> and code.
+              Four practices, <em className="home-section__serif">one creative</em> lens.
             </h2>
           </div>
           <p className="home-showcase__lead">
-            A quick window into three core pillars of my work—each leading to its dedicated
-            archive.
+            Photography, social media management, videography and software engineering—each with its
+            own dedicated archive and craft.
           </p>
         </div>
 
         <div className="home-showcase__grid">
-          {/* Pillar 01: Photography */}
+          {/* 01 — PHOTOGRAPHY */}
           <article className="home-card home-card--photo">
             <div className="home-card__meta">
-              <span className="home-card__num">01 / PHOTOGRAPHY</span>
+              <span className="home-card__num">01 — PHOTOGRAPHY</span>
               <span className="home-card__tag">{PHOTO_COLLECTION.length} CURATED FRAMES</span>
             </div>
 
@@ -300,21 +349,21 @@ export default function HomeHero({ sections = [] }) {
             <div className="home-card__body">
               <h3 className="home-card__title">The Visual Playground</h3>
               <p className="home-card__desc">
-                Commercial shoots, live concerts, portraits and travel frames anchored in timing
-                and atmosphere.
+                Commercial shoots, live concerts, portraits and travel archives anchored in real
+                light, atmosphere and timing.
               </p>
               <Link to="/photography" className="home-card__link">
-                <span>OPEN ARCHIVE</span>
+                <span>OPEN PHOTOGRAPHY ARCHIVE</span>
                 <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </article>
 
-          {/* Pillar 02: Social Media */}
+          {/* 02 — SOCIAL MEDIA MANAGEMENT */}
           <article className="home-card home-card--social">
             <div className="home-card__meta">
-              <span className="home-card__num">02 / SOCIAL MEDIA</span>
-              <span className="home-card__tag">STRATEGY &amp; CONTENT</span>
+              <span className="home-card__num">02 — SOCIAL MEDIA MANAGEMENT</span>
+              <span className="home-card__tag">STRATEGY &amp; GROWTH</span>
             </div>
 
             <div className="home-card__social-list">
@@ -330,48 +379,91 @@ export default function HomeHero({ sections = [] }) {
             </div>
 
             <div className="home-card__body">
-              <h3 className="home-card__title">Digital Storytelling</h3>
+              <h3 className="home-card__title">Digital Presence &amp; Strategy</h3>
               <p className="home-card__desc">
-                Building clear voice, short-form reels and structured calendars that turn ideas into
-                meaningful community presence.
+                Content calendars, short-form storytelling and community engagement shaped around
+                what each brand genuinely stands for.
               </p>
               <Link to="/social-media" className="home-card__link">
-                <span>VIEW SOCIAL WORK</span>
+                <span>EXPLORE SOCIAL MEDIA</span>
                 <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </article>
 
-          {/* Pillar 03: FraudGuard */}
+          {/* 03 — VIDEOGRAPHY */}
+          <article className="home-card home-card--video">
+            <div className="home-card__meta">
+              <span className="home-card__num">03 — VIDEOGRAPHY</span>
+              <span className="home-card__tag">MOTION &amp; REELS</span>
+            </div>
+
+            <Link to="/videography" className="home-card__media home-card__media--video">
+              {reducedMotion ? (
+                concertStill && (
+                  <img src={concertStill.src} alt="Live concert stage performance" loading="lazy" />
+                )
+              ) : (
+                <video
+                  src={`${BASE_URL}portfolio-assets/videos/concertAp.mp4`}
+                  poster={concertStill?.src}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  aria-label="Preview of live concert stage reel"
+                />
+              )}
+              <span className="home-card__media-caption">STAGE &amp; EVENT REEL // 16:9</span>
+              <span className="home-card__play-badge" aria-hidden="true">
+                PLAY REEL
+              </span>
+            </Link>
+
+            <div className="home-card__body">
+              <h3 className="home-card__title">Stories in Motion</h3>
+              <p className="home-card__desc">
+                Concert coverage, event highlights, vertical reels and behind-the-scenes sequences
+                edited with live energy and rhythm.
+              </p>
+              <Link to="/videography" className="home-card__link">
+                <span>EXPLORE VIDEOGRAPHY</span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+          </article>
+
+          {/* 04 — TECHNOLOGY & DEVELOPMENT */}
           <article className="home-card home-card--tech">
             <div className="home-card__meta">
-              <span className="home-card__num">03 / TECHNOLOGY</span>
-              <span className="home-card__tag">FEATURED PROJECT</span>
+              <span className="home-card__num">04 — TECHNOLOGY &amp; DEVELOPMENT</span>
+              <span className="home-card__tag">SOFTWARE &amp; AI</span>
             </div>
 
             <div className="home-card__blueprint" aria-hidden="true">
               <div className="home-card__bp-head">
                 <span className="home-card__bp-dot" />
-                <span>FRAUDGUARD // ANALYTICS ENGINE</span>
+                <span>FRAUDGUARD // DETECTA SIH 2025</span>
               </div>
               <p className="home-card__bp-sub">
-                CSV Diagnostics · Intelligent Model Routing · Explainable AI
+                Fraud Risk Analytics · CSV Diagnostics · Credential Verification
               </p>
               <ul className="home-card__stack">
-                {FRAUDGUARD_STACK.map((item) => (
+                {TECH_STACK.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
             <div className="home-card__body">
-              <h3 className="home-card__title">FraudGuard</h3>
+              <h3 className="home-card__title">FraudGuard &amp; Systems</h3>
               <p className="home-card__desc">
-                An intelligent fraud detection platform designed to analyse transaction data,
-                identify suspicious patterns and surface actionable insights.
+                Machine learning tools and web software engineered around real workflows—from
+                FraudGuard transaction screening to Detecta.
               </p>
               <Link to="/tech" className="home-card__link">
-                <span>EXPLORE TECH WORK</span>
+                <span>EXPLORE TECH &amp; CODE</span>
                 <span aria-hidden="true">↗</span>
               </Link>
             </div>
@@ -379,7 +471,7 @@ export default function HomeHero({ sections = [] }) {
         </div>
       </section>
 
-      {/* 4. SHORT PERSONAL INTRODUCTION -> ABOUT */}
+      {/* 4. SHORT PERSONAL INTRO -> ABOUT */}
       <section
         className="home-about home-signature__scroll-reveal"
         aria-labelledby="about-preview-heading"
@@ -425,7 +517,7 @@ export default function HomeHero({ sections = [] }) {
             Have a story, shoot or <em className="home-section__serif">project</em> in mind?
           </h2>
           <p className="home-closing__copy">
-            Open for photography assignments, social media collaborations and software ideas.
+            Open for photography, videography, social media collaborations and software builds.
           </p>
 
           <div className="home-closing__actions">
@@ -445,9 +537,11 @@ export default function HomeHero({ sections = [] }) {
 
         <footer className="home-closing__footer">
           <nav className="home-closing__quicklinks" aria-label="Additional portfolio sections">
+            <Link to="/photography">Photography</Link>
+            <Link to="/social-media">Social Media</Link>
             <Link to="/videography">Videography</Link>
+            <Link to="/tech">Tech</Link>
             <Link to="/experience">Experience</Link>
-            <Link to="/skills">Creative Skills</Link>
             <Link to="/contact">Contact</Link>
           </nav>
           <span className="home-closing__loc">JAIPUR, INDIA — PORTFOLIO 2026</span>

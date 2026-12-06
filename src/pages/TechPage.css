@@ -159,7 +159,7 @@
 }
 
 .tech-page__dot {
-  color: var(--tech-blue);
+  color: #c8ff3d;
 }
 
 .tech-page__mono-label {
@@ -230,8 +230,8 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background-color: var(--tech-blue);
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+  background-color: #c8ff3d;
+  box-shadow: 0 0 0 3px rgba(200, 255, 61, 0.16);
 }
 
 .tech-page__eyebrow {
@@ -297,9 +297,9 @@
 }
 
 .tech-page__btn--secondary:hover {
-  border-color: var(--tech-lavender);
-  background: rgba(167, 139, 250, 0.1);
-  color: #ffffff;
+  border-color: #c8ff3d;
+  background: rgba(200, 255, 61, 0.08);
+  color: #c8ff3d;
   transform: translateY(-2px);
 }
 
@@ -517,7 +517,7 @@
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background-color: var(--tech-blue);
+  background-color: #c8ff3d;
 }
 
 .tech-page__fg-meta {

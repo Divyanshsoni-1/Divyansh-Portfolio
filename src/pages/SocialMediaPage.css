@@ -123,11 +123,11 @@
 }
 
 .social-page__dot {
-  color: #aa88ff;
+  color: #c8ff3d;
 }
 
 .social-page__sep {
-  color: rgba(170, 136, 255, 0.8);
+  color: rgba(200, 255, 61, 0.72);
 }
 
 /* 1. Hero */
@@ -210,8 +210,8 @@
 }
 
 .social-page__btn--secondary:hover {
-  border-color: #aa88ff;
-  color: #d6c5ff;
+  border-color: #c8ff3d;
+  color: #c8ff3d;
   transform: translateY(-2px);
 }
 
@@ -571,7 +571,7 @@
 .social-page__workflow-arrow {
   flex-shrink: 0;
   font-size: 14px;
-  color: rgba(170, 136, 255, 0.72);
+  color: rgba(200, 255, 61, 0.72);
 }
 
 /* 5. Approach */

@@ -24,6 +24,16 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: clamp(14px, 2vw, 24px);
   overflow-y: auto;
+  animation: ciDrawerReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ciDrawerReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Top Editorial Header */
@@ -444,6 +454,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ci-drawer,
   .ci-drawer__preview-stage {
     animation: none;
   }

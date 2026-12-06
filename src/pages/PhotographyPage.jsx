@@ -25,6 +25,13 @@ function getGalleryCardLayout(photo, index) {
   return 'is-compact';
 }
 
+const ARCHIVE_CATEGORY_CARDS = [
+  { id: 'events', index: '01', previewId: 'concert-DSC_9745', objectPosition: 'center 42%' },
+  { id: 'people', index: '02', previewId: 'portrait-IMG_0181', objectPosition: 'center 22%' },
+  { id: 'commercial', index: '03', previewId: 'travel-_MG_6527', objectPosition: 'center 45%' },
+  { id: 'nature-travel', index: '04', previewId: 'travel-_MG_6653', objectPosition: 'center 42%' },
+];
+
 export default function PhotographyPage({ sections = [] }) {
   const pageRef = useRef(null);
   const galleryRef = useRef(null);
@@ -41,6 +48,22 @@ export default function PhotographyPage({ sections = [] }) {
     () => PHOTO_COLLECTION.find((item) => item.id === FEATURED_PHOTO_ID) || PHOTO_COLLECTION[0],
     []
   );
+
+  const archiveCards = useMemo(() => {
+    const byId = new Map(PHOTO_COLLECTION.map((item) => [item.id, item]));
+    const catById = new Map(PHOTO_CATEGORIES.map((cat) => [cat.id, cat]));
+
+    return ARCHIVE_CATEGORY_CARDS.map((card) => {
+      const cat = catById.get(card.id);
+      if (!cat) return null;
+      return {
+        ...card,
+        label: cat.label,
+        count: counts.byCategory[cat.id] || 0,
+        previewPhoto: byId.get(card.previewId) || null,
+      };
+    }).filter(Boolean);
+  }, [counts.byCategory]);
 
   const activeCategoryObj = useMemo(
     () => PHOTO_CATEGORIES.find((cat) => cat.id === selectedCategory) || null,
@@ -290,49 +313,81 @@ export default function PhotographyPage({ sections = [] }) {
           </div>
         </section>
 
-        {/* CATEGORY NAVIGATION DECK */}
+        {/* CATEGORY SELECTION — THE ARCHIVE INDEX */}
         <section
           id="playground-deck"
           className="pg-deck pg-reveal"
-          aria-label="Category filter"
+          aria-labelledby="archive-index-heading"
         >
-          <div className="pg-deck__header">
-            <span className="pg-deck__label">01 // PICK A MOOD</span>
-            <span className="pg-deck__active-readout">
-              SHOWING: <strong>{activeViewLabel}</strong> [{String(filteredPhotos.length).padStart(2, '0')}]
-            </span>
+          <div className="pg-deck__top">
+            <div className="pg-deck__heading-group">
+              <span className="pg-deck__label">PHOTOGRAPHY / ARCHIVE</span>
+              <h2 id="archive-index-heading" className="pg-deck__title">
+                Explore by <em className="pg-deck__title-accent">Perspective</em>.
+              </h2>
+            </div>
+
+            <div className="pg-deck__controls-meta">
+              <button
+                type="button"
+                className={`pg-deck__all-link ${selectedCategory === 'all' ? 'is-active' : ''}`}
+                onClick={() => handleSelectCategory('all')}
+                aria-pressed={selectedCategory === 'all'}
+              >
+                <span>VIEW ALL FRAMES</span>
+                <span className="pg-deck__all-count">
+                  [{String(counts.total).padStart(2, '0')}]
+                </span>
+              </button>
+
+              <span className="pg-deck__active-readout">
+                SHOWING: <strong>{activeViewLabel}</strong> [
+                {String(filteredPhotos.length).padStart(2, '0')}]
+              </span>
+            </div>
           </div>
 
-          <div className="pg-deck__primary" role="tablist" aria-label="Primary categories">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === 'all'}
-              className={`pg-deck__tab ${selectedCategory === 'all' ? 'is-active' : ''}`}
-              onClick={() => handleSelectCategory('all')}
-            >
-              <span className="pg-deck__num">00</span>
-              <span className="pg-deck__name">ALL FRAMES</span>
-              <sup className="pg-deck__count">{String(counts.total).padStart(2, '0')}</sup>
-            </button>
-
-            {PHOTO_CATEGORIES.map((category, idx) => {
-              const catCount = counts.byCategory[category.id] || 0;
-              const isActive = selectedCategory === category.id;
+          <div className="pg-archive-grid" role="tablist" aria-label="Photography categories">
+            {archiveCards.map((card) => {
+              const isActive = selectedCategory === card.id;
               return (
                 <button
-                  key={category.id}
+                  key={card.id}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  className={`pg-deck__tab ${isActive ? 'is-active' : ''} ${
-                    catCount === 0 ? 'is-empty' : ''
+                  className={`pg-archive-card ${isActive ? 'is-active' : ''} ${
+                    card.count === 0 ? 'is-empty' : ''
                   }`}
-                  onClick={() => handleSelectCategory(category.id)}
+                  onClick={() => handleSelectCategory(card.id)}
                 >
-                  <span className="pg-deck__num">{String(idx + 1).padStart(2, '0')}</span>
-                  <span className="pg-deck__name">{category.label}</span>
-                  <sup className="pg-deck__count">{String(catCount).padStart(2, '0')}</sup>
+                  {card.previewPhoto && (
+                    <img
+                      src={card.previewPhoto.src}
+                      alt={`${card.label} category preview`}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ objectPosition: card.objectPosition }}
+                      className="pg-archive-card__img"
+                    />
+                  )}
+                  <span className="pg-archive-card__scrim" aria-hidden="true" />
+
+                  <span className="pg-archive-card__overlay">
+                    <span className="pg-archive-card__row pg-archive-card__row--top">
+                      <span className="pg-archive-card__num">{card.index}</span>
+                      <span className="pg-archive-card__count">
+                        {String(card.count).padStart(2, '0')} FRAMES
+                      </span>
+                    </span>
+
+                    <span className="pg-archive-card__row pg-archive-card__row--bottom">
+                      <span className="pg-archive-card__name">{card.label}</span>
+                      <span className="pg-archive-card__arrow" aria-hidden="true">
+                        ↗
+                      </span>
+                    </span>
+                  </span>
                 </button>
               );
             })}

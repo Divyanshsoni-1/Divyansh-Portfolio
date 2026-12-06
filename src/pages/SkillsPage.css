@@ -123,7 +123,7 @@
 }
 
 .skills-page__dot {
-  color: #aa88ff;
+  color: #c8ff3d;
 }
 
 .skills-page__eyebrow {
@@ -205,8 +205,8 @@
 }
 
 .skills-page__btn--secondary:hover {
-  border-color: #aa88ff;
-  color: #d6c5ff;
+  border-color: #c8ff3d;
+  color: #c8ff3d;
   transform: translateY(-2px);
 }
 
@@ -241,6 +241,11 @@
   font-weight: 600;
   letter-spacing: 0.18em;
   color: #aa88ff;
+  transition: color 0.25s ease;
+}
+
+.skills-page__index-pill:hover .skills-page__index-num {
+  color: #c8ff3d;
 }
 
 /* Structured Disciplines Matrix */
@@ -346,6 +351,11 @@
   flex-shrink: 0;
   border-radius: 999px;
   background-color: rgba(170, 136, 255, 0.72);
+  transition: background-color 0.25s ease;
+}
+
+.skills-page__skill-cell:hover .skills-page__cell-marker {
+  background-color: #c8ff3d;
 }
 
 /* Tools & Technologies Compact Grid */

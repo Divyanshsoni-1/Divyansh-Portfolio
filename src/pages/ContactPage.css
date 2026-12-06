@@ -123,7 +123,7 @@
 }
 
 .contact-page__dot {
-  color: #aa88ff;
+  color: #c8ff3d;
 }
 
 /* Hero */
@@ -250,7 +250,7 @@
 }
 
 .contact-page__channel-card:hover .contact-page__channel-arrow {
-  color: #c6b0ff;
+  color: #c8ff3d;
   transform: translate(2px, -2px);
 }
 
@@ -513,7 +513,7 @@
 }
 
 .contact-page__footer-link:hover {
-  color: #c6b0ff;
+  color: #c8ff3d;
 }
 
 .contact-page__copyright {

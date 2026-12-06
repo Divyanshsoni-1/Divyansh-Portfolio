@@ -28,7 +28,7 @@
 }
 
 .photo-lightbox__divider {
-  color: rgba(170, 136, 255, 0.75);
+  color: rgba(200, 255, 61, 0.8);
 }
 
 .photo-lightbox__close {
@@ -47,8 +47,8 @@
 }
 
 .photo-lightbox__close:hover {
-  border-color: #aa88ff;
-  color: #d6c5ff;
+  border-color: #c8ff3d;
+  color: #c8ff3d;
 }
 
 .photo-lightbox__stage {
