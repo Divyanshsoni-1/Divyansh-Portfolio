@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://YOUR_RENDER_SERVICE_URL.onrender.com/api/:path*"
+      "destination": "https://divyansh-portfolio-api.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
