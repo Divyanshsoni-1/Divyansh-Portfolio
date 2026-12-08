@@ -3,9 +3,16 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, Film, Pause, Play, Video, X } from 'lucide-react';
-import { PHOTO_COLLECTION } from '../data/photographyCatalog';
+import { fetchPublicPhotos, fetchPublicVideos } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
+import { mapDbPhotoToCatalogItem, PHOTO_COLLECTION } from '../data/photographyCatalog';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './VideographyPage.css';
+
+const transformPublicVideos = (res) => (Array.isArray(res?.videos) ? res.videos : null);
+const transformVideoStills = (res) =>
+  Array.isArray(res?.photos) ? res.photos.map(mapDbPhotoToCatalogItem) : null;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -301,21 +308,28 @@ export default function VideographyPage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
+  const settings = useWebsiteSettings();
+  const showcaseSlots = usePublicResource(
+    fetchPublicVideos,
+    VIDEO_SHOWCASE_SLOTS,
+    transformPublicVideos
+  );
+  const publicPhotos = usePublicResource(fetchPublicPhotos, PHOTO_COLLECTION, transformVideoStills);
 
   const heroStagePhoto = useMemo(
     () =>
-      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5745') ||
-      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5535') ||
-      PHOTO_COLLECTION[0],
-    []
+      publicPhotos.find((photo) => photo.id === 'concert-IMG_5745') ||
+      publicPhotos.find((photo) => photo.id === 'concert-IMG_5535') ||
+      publicPhotos[0],
+    [publicPhotos]
   );
 
   const bridgePhotos = useMemo(() => {
     const picked = ['concert-IMG_5728', 'travel-_MG_6451']
-      .map((id) => PHOTO_COLLECTION.find((photo) => photo.id === id))
+      .map((id) => publicPhotos.find((photo) => photo.id === id))
       .filter(Boolean);
-    return picked.length > 0 ? picked : PHOTO_COLLECTION.slice(0, 2);
-  }, []);
+    return picked.length > 0 ? picked : publicPhotos.slice(0, 2);
+  }, [publicPhotos]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -507,7 +521,7 @@ export default function VideographyPage({ sections = [] }) {
           </div>
 
           <div className="video-page__showcase-grid">
-            {VIDEO_SHOWCASE_SLOTS.map((slot) => (
+            {showcaseSlots.map((slot) => (
               <button
                 key={slot.id}
                 type="button"
@@ -535,7 +549,9 @@ export default function VideographyPage({ sections = [] }) {
                         <span>{slot.slotLabel}</span>
                         <span>{slot.ratioLabel}</span>
                       </div>
-                      <span className="video-page__slot-badge">PLACEHOLDER SLOT</span>
+                      <span className="video-page__slot-badge">
+                        {slot.videoSrc ? 'VIDEO READY — PLAY' : 'PLACEHOLDER SLOT'}
+                      </span>
                     </div>
                   )}
 
@@ -651,9 +667,9 @@ export default function VideographyPage({ sections = [] }) {
             </div>
 
             <div className="video-page__instagram-action-col">
-              <span className="video-page__instagram-handle">@divzz_captures</span>
+              <span className="video-page__instagram-handle">{settings.capturesHandle}</span>
               <a
-                href="https://www.instagram.com/divzz_captures/"
+                href={settings.capturesUrl || 'https://www.instagram.com/divzz_captures/'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="video-page__instagram-link"

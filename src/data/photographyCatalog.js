@@ -66,6 +66,81 @@ const CATEGORY_LOOKUP = Object.fromEntries(
 
 export const FEATURED_PHOTO_ID = 'travel-_MG_6451';
 
+/**
+ * Verified subject lookup used to assign photos to Celebrities & Events or Concerts & Live Music
+ * and render accurate subject captions below each thumbnail.
+ */
+const ARTIST_SUBJECTS = [
+  // CELEBRITIES & EVENTS
+  { id: 'varun-dhawan', name: 'Varun Dhawan', section: 'celebrities-events' },
+  { id: 'ananya-panday', name: 'Ananya Panday', section: 'celebrities-events' },
+  { id: 'harsh-gujral', name: 'Harsh Gujral', section: 'celebrities-events' },
+  { id: 'zakir-khan', name: 'Zakir Khan', section: 'celebrities-events' },
+  { id: 'kartik-aaryan', name: 'Kartik Aaryan', section: 'celebrities-events' },
+
+  // CONCERTS & LIVE MUSIC
+  { id: 'karan-aujla', name: 'Karan Aujla', section: 'concerts-live-music' },
+  { id: 'aditya-rikhari', name: 'Aditya Rikhari', section: 'concerts-live-music' },
+  { id: 'bella', name: 'Bella', section: 'concerts-live-music' },
+  { id: 'panther', name: 'Panther', section: 'concerts-live-music' },
+  { id: 'b-praak', name: 'B Praak', section: 'concerts-live-music' },
+  { id: 'ap-dhillon', name: 'AP Dhillon', section: 'concerts-live-music' },
+  { id: 'farhan-akhtar', name: 'Farhan Akhtar', section: 'concerts-live-music' },
+];
+
+export const MAIN_ARCHIVE_CATEGORIES = [
+  {
+    id: 'celebrities-events',
+    index: '01',
+    label: 'CELEBRITIES & EVENTS',
+    displayName: 'Celebrities & Events',
+    previewId: 'concert-DSC_9745',
+    objectPosition: 'center 42%',
+  },
+  {
+    id: 'concerts-live-music',
+    index: '02',
+    label: 'CONCERTS & LIVE MUSIC',
+    displayName: 'Concerts & Live Music',
+    previewId: 'concert-IMG_5611',
+    objectPosition: 'center 42%',
+  },
+  {
+    id: 'travel',
+    index: '03',
+    label: 'TRAVEL',
+    displayName: 'Travel',
+    previewId: 'travel-_MG_6451',
+    objectPosition: 'center 45%',
+  },
+  {
+    id: 'nature-wildlife',
+    index: '04',
+    label: 'NATURE & WILDLIFE',
+    displayName: 'Nature & Wildlife',
+    previewId: 'travel-_MG_6514-Enhanced-NR',
+    objectPosition: 'center 34%',
+  },
+  {
+    id: 'commercial',
+    index: '05',
+    label: 'COMMERCIAL',
+    displayName: 'Commercial',
+    previewId: null,
+    objectPosition: 'center 45%',
+    subcategories: PHOTO_CATEGORIES.find((cat) => cat.id === 'commercial')?.subcategories || [],
+  },
+  {
+    id: 'portraits',
+    index: '06',
+    label: 'PORTRAITS',
+    displayName: 'Portraits',
+    previewId: 'portrait-IMG_0181',
+    objectPosition: 'center 22%',
+    subcategories: PHOTO_CATEGORIES.find((cat) => cat.id === 'people')?.subcategories || [],
+  },
+];
+
 const KNOWN_PHOTO_METADATA = {
   '_MG_6451.jpg': {
     id: 'travel-_MG_6451',
@@ -405,6 +480,26 @@ const KNOWN_PHOTO_METADATA = {
   },
 };
 
+const SERIES_DEFAULT_ARTISTS = {
+  'One of One Tour': ['ap-dhillon'],
+  'Zakir Khan Live · Jaipur': ['zakir-khan'],
+  'Farhan Live · Jaipur': ['farhan-akhtar'],
+  'Aditya Rikhari Live': ['aditya-rikhari'],
+};
+
+const FILENAME_ARTISTS = {
+  'IMG_0073.jpg': ['kartik-aaryan', 'ananya-panday'],
+  'IMG_0092.jpg': ['kartik-aaryan', 'ananya-panday'],
+  'IMG_0103.jpg': ['kartik-aaryan'],
+  'IMG_0112.jpg': ['kartik-aaryan', 'ananya-panday'],
+  'IMG_0163.jpg': ['kartik-aaryan'],
+  'IMG_0181.jpg': ['ananya-panday'],
+  'IMG_0202.jpg': ['ananya-panday'],
+  'IMG_0212.jpg': ['ananya-panday'],
+  // One of One Tour concert frame showing unconfirmed co-performer only (not AP Dhillon)
+  'IMG_5480.jpg': [],
+};
+
 function createSafeIdFromFilename(filename, usedIds) {
   const stem = filename.replace(/\.[^.]+$/, '');
   const slug = stem
@@ -425,6 +520,15 @@ function defaultTitleFromFilename(filename) {
   return filename.replace(/\.[^.]+$/, '');
 }
 
+const ARTIST_BY_ID = new Map(ARTIST_SUBJECTS.map((artist) => [artist.id, artist]));
+
+function formatArtistNames(names) {
+  if (names.length === 0) return null;
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} & ${names[1]}`;
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+}
+
 function buildPhotoCollection() {
   const usedIds = new Set();
   const entries = Array.isArray(manifest?.photos) ? manifest.photos : [];
@@ -443,6 +547,17 @@ function buildPhotoCollection() {
     }
     usedIds.add(id);
 
+    const resolvedSeries = known?.series || subcategoryLabel;
+    const artists =
+      known?.artists ||
+      FILENAME_ARTISTS[entry.filename] ||
+      SERIES_DEFAULT_ARTISTS[resolvedSeries] ||
+      [];
+    const artistNames = artists
+      .map((artistId) => ARTIST_BY_ID.get(artistId)?.name)
+      .filter(Boolean);
+    const subjectCaption = formatArtistNames(artistNames);
+
     return {
       id,
       filename: entry.filename,
@@ -452,7 +567,10 @@ function buildPhotoCollection() {
       categoryLabel,
       subcategoryLabel,
       title: known?.title || defaultTitleFromFilename(entry.filename),
-      series: known?.series || subcategoryLabel,
+      series: resolvedSeries,
+      artists,
+      artistNames,
+      subjectCaption,
       width: known?.width ?? entry.width ?? null,
       height: known?.height ?? entry.height ?? null,
       order: known?.order ?? Number.MAX_SAFE_INTEGER,
@@ -469,19 +587,105 @@ function buildPhotoCollection() {
 
 export const PHOTO_COLLECTION = buildPhotoCollection();
 
-export function getCategoryCounts() {
+export function matchesMainCategory(photo, mainCategoryId) {
+  if (!mainCategoryId || mainCategoryId === 'all') return true;
+  if (photo.archiveCategory) {
+    if (photo.archiveCategory === mainCategoryId) return true;
+    if (mainCategoryId === 'portraits' && photo.category === 'people') return true;
+    return false;
+  }
+  if (mainCategoryId === 'celebrities-events') {
+    return (
+      Array.isArray(photo.artists) &&
+      photo.artists.some((artistId) => ARTIST_BY_ID.get(artistId)?.section === 'celebrities-events')
+    );
+  }
+  if (mainCategoryId === 'concerts-live-music') {
+    const isConcertArtist =
+      Array.isArray(photo.artists) &&
+      photo.artists.some((artistId) => ARTIST_BY_ID.get(artistId)?.section === 'concerts-live-music');
+    const isCelebrityEvent =
+      Array.isArray(photo.artists) &&
+      photo.artists.some((artistId) => ARTIST_BY_ID.get(artistId)?.section === 'celebrities-events');
+    return isConcertArtist || (photo.category === 'events' && !isCelebrityEvent);
+  }
+  if (mainCategoryId === 'travel') {
+    return photo.category === 'nature-travel' && photo.subcategory === 'travel';
+  }
+  if (mainCategoryId === 'nature-wildlife') {
+    return (
+      photo.category === 'nature-travel' &&
+      (photo.subcategory === 'wildlife' ||
+        photo.subcategory === 'landscape' ||
+        photo.subcategory === 'astrophotography')
+    );
+  }
+  if (mainCategoryId === 'commercial') {
+    return photo.category === 'commercial';
+  }
+  if (mainCategoryId === 'portraits') {
+    return photo.category === 'people';
+  }
+  return photo.category === mainCategoryId;
+}
+
+export function computeCategoryCounts(photoList = PHOTO_COLLECTION) {
   const byCategory = {};
   const bySubcategory = {};
+  const byMainCategory = {};
 
-  for (const photo of PHOTO_COLLECTION) {
+  for (const cat of MAIN_ARCHIVE_CATEGORIES) {
+    byMainCategory[cat.id] = 0;
+  }
+
+  for (const photo of photoList) {
     byCategory[photo.category] = (byCategory[photo.category] || 0) + 1;
     const key = `${photo.category}:${photo.subcategory}`;
     bySubcategory[key] = (bySubcategory[key] || 0) + 1;
+
+    for (const cat of MAIN_ARCHIVE_CATEGORIES) {
+      if (matchesMainCategory(photo, cat.id)) {
+        byMainCategory[cat.id] += 1;
+      }
+    }
   }
 
   return {
-    total: PHOTO_COLLECTION.length,
+    total: photoList.length,
     byCategory,
     bySubcategory,
+    byMainCategory,
   };
+}
+
+export function mapDbPhotoToCatalogItem(dbPhoto) {
+  const categoryMeta = CATEGORY_LOOKUP[dbPhoto.category];
+  const categoryLabel = categoryMeta?.label || dbPhoto.category;
+  const subcategoryLabel =
+    categoryMeta?.subcategories?.[dbPhoto.subcategory] || dbPhoto.subcategory;
+
+  return {
+    id: dbPhoto.photoId || dbPhoto.id,
+    dbId: dbPhoto.id,
+    filename: dbPhoto.filename || dbPhoto.title,
+    src: dbPhoto.src,
+    category: dbPhoto.category,
+    subcategory: dbPhoto.subcategory,
+    archiveCategory: dbPhoto.archiveCategory || '',
+    categoryLabel,
+    subcategoryLabel,
+    title: dbPhoto.title,
+    series: dbPhoto.series || subcategoryLabel,
+    artists: Array.isArray(dbPhoto.artists) ? dbPhoto.artists : [],
+    artistNames: Array.isArray(dbPhoto.artistNames) ? dbPhoto.artistNames : [],
+    subjectCaption: dbPhoto.subjectCaption || null,
+    width: dbPhoto.width ?? null,
+    height: dbPhoto.height ?? null,
+    featured: Boolean(dbPhoto.featured),
+    order: dbPhoto.order ?? Number.MAX_SAFE_INTEGER,
+  };
+}
+
+export function getCategoryCounts() {
+  return computeCategoryCounts(PHOTO_COLLECTION);
 }

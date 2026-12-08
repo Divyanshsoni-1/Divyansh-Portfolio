@@ -3,8 +3,41 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
+import { fetchPublicSkills } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './SkillsPage.css';
+
+const FALLBACK_SKILLS_BUNDLE = {
+  domains: null,
+  coreTools: null,
+};
+
+const transformSkillsBundle = (res) => {
+  if (!Array.isArray(res?.categories)) return null;
+  const domains = res.categories.map((cat, idx) => ({
+    index: String(idx + 1).padStart(2, '0'),
+    id: cat.slug || cat.id,
+    kicker: cat.kicker || 'DISCIPLINE',
+    title: cat.title,
+    description: cat.description || '',
+    route: cat.route || '/contact',
+    routeLabel: cat.routeLabel || 'CONNECT',
+    skills: Array.isArray(cat.skills)
+      ? cat.skills.map((s) =>
+          s.proficiency ? `${s.name} · ${s.proficiency}` : s.name
+        )
+      : [],
+  }));
+  const coreTools = Array.isArray(res.coreTools)
+    ? res.coreTools.map((tool, idx) => ({
+        index: String(idx + 1).padStart(2, '0'),
+        name: tool.name,
+        scope: tool.toolScope || 'CORE TOOL',
+      }))
+    : null;
+  return { domains, coreTools };
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,6 +143,13 @@ const CORE_TOOLS = [
 export default function SkillsPage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const fetchedSkills = usePublicResource(
+    fetchPublicSkills,
+    FALLBACK_SKILLS_BUNDLE,
+    transformSkillsBundle
+  );
+  const skillDomains = fetchedSkills.domains || SKILL_DOMAINS;
+  const coreTools = fetchedSkills.coreTools || CORE_TOOLS;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -224,7 +264,7 @@ export default function SkillsPage({ sections = [] }) {
             className="skills-page__index-bar skills-page__hero-reveal"
             aria-label="Skill discipline quick navigation"
           >
-            {SKILL_DOMAINS.map((domain) => (
+            {skillDomains.map((domain) => (
               <a key={domain.id} href={`#domain-${domain.id}`} className="skills-page__index-pill">
                 <span className="skills-page__index-num">{domain.index}</span>
                 <span>{domain.title}</span>
@@ -239,7 +279,7 @@ export default function SkillsPage({ sections = [] }) {
           className="skills-page__matrix-section"
           aria-label="Core skill disciplines"
         >
-          {SKILL_DOMAINS.map((domain) => (
+          {skillDomains.map((domain) => (
             <article
               key={domain.id}
               id={`domain-${domain.id}`}
@@ -292,7 +332,7 @@ export default function SkillsPage({ sections = [] }) {
           </div>
 
           <ul className="skills-page__tools-grid" aria-label="Core software and libraries">
-            {CORE_TOOLS.map((tool) => (
+            {coreTools.map((tool) => (
               <li key={tool.name} className="skills-page__tool-card">
                 <div className="skills-page__tool-top">
                   <span className="skills-page__tool-num">{tool.index}</span>

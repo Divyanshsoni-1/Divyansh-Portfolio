@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import heroPortrait from '../assets/hero-portrait.webp.jpg';
 import './AboutPage.css';
@@ -82,6 +83,7 @@ const NEXT_MOMENTUM = [
 export default function AboutPage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const settings = useWebsiteSettings();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -129,7 +131,7 @@ export default function AboutPage({ sections = [] }) {
       <header className="ab-topbar ab-reveal">
         <div className="ab-topbar__left">
           <Link to="/" className="ab-wordmark">
-            DIVYANSH SONI
+            {settings.brandName}
           </Link>
           <Link to="/" className="ab-home-pill">
             <span aria-hidden="true">←</span>
@@ -138,7 +140,7 @@ export default function AboutPage({ sections = [] }) {
         </div>
 
         <div className="ab-topbar__right">
-          <span className="ab-year">PORTFOLIO / 2026</span>
+          <span className="ab-year">{settings.portfolioYear}</span>
           <button
             type="button"
             className="ab-menu-btn"
@@ -177,9 +179,7 @@ export default function AboutPage({ sections = [] }) {
               </h1>
 
               <p className="ab-hero__lead ab-reveal">
-                I&apos;m a creative person exploring photography, social media, technology and new
-                ways of telling stories—usually happiest when an idea involves both a lens and a
-                screen.
+                {settings.aboutLead}
               </p>
 
               <div className="ab-hero__annotations ab-reveal">
@@ -233,16 +233,9 @@ export default function AboutPage({ sections = [] }) {
             </div>
 
             <div className="ab-story__prose">
-              <p>
-                Originally from Udaipur, Rajasthan, I&apos;m currently based in Jaipur while
-                pursuing my B.Tech in Computer Science (AI &amp; Data Science) at JECRC University.
-              </p>
-              <p>
-                Somewhere along the way, studying technology sat naturally beside photography,
-                visual storytelling, content creation and social media. One side keeps me curious
-                about how systems work; the other keeps me paying attention to people, light and
-                stories worth sharing.
-              </p>
+              {settings.aboutBioParagraphs.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
             </div>
           </div>
         </section>

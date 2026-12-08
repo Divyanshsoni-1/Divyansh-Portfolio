@@ -1,0 +1,57 @@
+.adm-shell,
+.adm-login-page,
+.adm-loading-screen {
+  --adm-bg: #050507;
+  --adm-surface: #0b0b0f;
+  --adm-surface-elevated: #111117;
+  --adm-ink: #f3f3ef;
+  --adm-muted: rgba(243, 243, 239, 0.62);
+  --adm-faint: rgba(243, 243, 239, 0.36);
+  --adm-border: rgba(243, 243, 239, 0.1);
+  --adm-border-strong: rgba(243, 243, 239, 0.22);
+  --adm-lavender: #b18cff;
+  --adm-lavender-soft: #d7c7ff;
+  --adm-lavender-dim: rgba(177, 140, 255, 0.14);
+  --adm-danger: #ff7a7a;
+  --adm-danger-bg: rgba(255, 102, 102, 0.1);
+  --adm-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  color: var(--adm-ink);
+  background-color: var(--adm-bg);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.adm-eyebrow {
+  display: inline-block;
+  font-family: var(--adm-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--adm-lavender);
+}
+
+.adm-loading-screen {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(177, 140, 255, 0.12), transparent 55%),
+    var(--adm-bg);
+}
+
+.adm-loading-screen__panel {
+  border: 1px solid var(--adm-border);
+  background: var(--adm-surface);
+  padding: 32px 36px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+}
+
+.adm-loading-screen__text {
+  margin-top: 12px;
+  color: var(--adm-muted);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}

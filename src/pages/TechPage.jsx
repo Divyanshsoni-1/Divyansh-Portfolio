@@ -1,10 +1,86 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
+import { fetchPublicTechProjects } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './TechPage.css';
+
+const DEFAULT_TECH_PROJECTS = [
+  {
+    id: 'fraudguard',
+    slug: 'fraudguard',
+    projectCode: 'PRJ_01',
+    contextTag: 'PYTHON · STREAMLIT · ML ANALYTICS',
+    title: 'FraudGuard',
+    description:
+      'An intelligent fraud detection platform designed to analyse transaction data, identify suspicious patterns and present actionable insights through an interactive interface.',
+    technologies: [
+      'Python',
+      'Streamlit',
+      'Scikit-learn',
+      'Pandas',
+      'NumPy',
+      'Plotly',
+      'SHAP',
+      'SQLite',
+    ],
+    features: [
+      'Universal CSV Analysis',
+      'Intelligent Model Routing',
+      'Fraud Risk Detection',
+      'Data Quality Assessment',
+      'Interactive Analytics',
+      'Transaction History',
+      'Explainable AI & Reports',
+    ],
+    highlights: [],
+    thumbnailUrl: '',
+    liveUrl: 'https://frauddguard.streamlit.app/',
+    githubUrl: 'https://github.com/Divyanshsoni-1/FraudGuard',
+    status: 'Live',
+    featured: true,
+  },
+  {
+    id: 'detecta',
+    slug: 'detecta',
+    projectCode: 'PRJ_02',
+    contextTag: 'STUDENT INNOVATION · SMART INDIA HACKATHON 2025',
+    title: 'Detecta',
+    description:
+      'A certificate and academic credential verification concept focused on addressing fake degree and document fraud through a digital verification platform.',
+    technologies: ['Digital Verification', 'Document Security', 'Web Platform'],
+    features: [],
+    highlights: [
+      {
+        tag: '01 // PROBLEM',
+        title: 'Problem',
+        text: 'Fake academic certificates and degree verification.',
+      },
+      {
+        tag: '02 // CONCEPT',
+        title: 'Concept',
+        text: 'Digital credential verification.',
+      },
+      {
+        tag: '03 // FOCUS',
+        title: 'Focus',
+        text: 'Trust, authenticity and easier verification.',
+      },
+    ],
+    thumbnailUrl: '',
+    liveUrl: '',
+    githubUrl: '',
+    status: 'Concept',
+    featured: false,
+  },
+];
+
+const transformTechProjects = (res) =>
+  Array.isArray(res?.projects) ? res.projects : null;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,45 +92,6 @@ const HERO_SPEC_LINES = [
   { line: '05', key: 'featured', value: '"FraudGuard"', type: 'accent' },
   { line: '06', key: 'hackathon', value: '"Detecta · SIH 2025"', type: 'string' },
   { line: '07', key: 'location', value: '"Jaipur, India"', type: 'string' },
-];
-
-const FRAUDGUARD_FEATURES = [
-  'Universal CSV Analysis',
-  'Intelligent Model Routing',
-  'Fraud Risk Detection',
-  'Data Quality Assessment',
-  'Interactive Analytics',
-  'Transaction History',
-  'Explainable AI & Reports',
-];
-
-const FRAUDGUARD_STACK = [
-  'Python',
-  'Streamlit',
-  'Scikit-learn',
-  'Pandas',
-  'NumPy',
-  'Plotly',
-  'SHAP',
-  'SQLite',
-];
-
-const DETECTA_FLOW = [
-  {
-    tag: '01 // PROBLEM',
-    title: 'Problem',
-    text: 'Fake academic certificates and degree verification.',
-  },
-  {
-    tag: '02 // CONCEPT',
-    title: 'Concept',
-    text: 'Digital credential verification.',
-  },
-  {
-    tag: '03 // FOCUS',
-    title: 'Focus',
-    text: 'Trust, authenticity and easier verification.',
-  },
 ];
 
 const SKILL_CATEGORIES = [
@@ -131,6 +168,36 @@ const DEVELOPMENT_APPROACH = [
 export default function TechPage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const settings = useWebsiteSettings();
+  const projects = usePublicResource(
+    fetchPublicTechProjects,
+    DEFAULT_TECH_PROJECTS,
+    transformTechProjects
+  );
+
+  const featuredProject = useMemo(
+    () => projects.find((p) => p.featured) || projects[0] || null,
+    [projects]
+  );
+
+  const secondaryProjects = useMemo(
+    () => projects.filter((p) => p !== featuredProject),
+    [projects, featuredProject]
+  );
+
+  const specLines = useMemo(
+    () =>
+      HERO_SPEC_LINES.map((entry) => {
+        if (entry.key === 'featured' && featuredProject?.title) {
+          return { ...entry, value: `"${featuredProject.title}"` };
+        }
+        if (entry.key === 'location' && settings.locationLabel) {
+          return { ...entry, value: `"${settings.locationLabel}"` };
+        }
+        return entry;
+      }),
+    [featuredProject, settings.locationLabel]
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -268,7 +335,7 @@ export default function TechPage({ sections = [] }) {
 
               <div className="tech-page__spec-body" role="presentation">
                 <div className="tech-page__code-brace">{'{'}</div>
-                {HERO_SPEC_LINES.map((entry) => (
+                {specLines.map((entry) => (
                   <div key={entry.line} className="tech-page__code-row">
                     <span className="tech-page__code-ln">{entry.line}</span>
                     <span className="tech-page__code-kv">
@@ -306,123 +373,198 @@ export default function TechPage({ sections = [] }) {
           </div>
 
           <div className="tech-page__projects-stack">
-            {/* PROJECT 01 — FRAUDGUARD (Strongest Typography-Led Technical Showcase) */}
-            <article className="tech-page__fraudguard" aria-labelledby="fraudguard-title">
-              <span className="tech-page__corner tech-page__corner--tl" aria-hidden="true">+</span>
-              <span className="tech-page__corner tech-page__corner--tr" aria-hidden="true">+</span>
-              <span className="tech-page__corner tech-page__corner--bl" aria-hidden="true">+</span>
-              <span className="tech-page__corner tech-page__corner--br" aria-hidden="true">+</span>
+            {featuredProject && (
+              <article className="tech-page__fraudguard" aria-labelledby="featured-tech-title">
+                <span className="tech-page__corner tech-page__corner--tl" aria-hidden="true">+</span>
+                <span className="tech-page__corner tech-page__corner--tr" aria-hidden="true">+</span>
+                <span className="tech-page__corner tech-page__corner--bl" aria-hidden="true">+</span>
+                <span className="tech-page__corner tech-page__corner--br" aria-hidden="true">+</span>
 
-              <div className="tech-page__fg-topbar">
-                <div className="tech-page__fg-badges">
-                  <span className="tech-page__project-id">PRJ_01</span>
-                  <span className="tech-page__featured-badge">
-                    <span className="tech-page__badge-dot" aria-hidden="true" />
-                    Featured Project
-                  </span>
-                </div>
-                <span className="tech-page__fg-meta">PYTHON · STREAMLIT · ML ANALYTICS</span>
-              </div>
-
-              <div className="tech-page__fg-grid">
-                <div className="tech-page__fg-overview">
-                  <h3 id="fraudguard-title" className="tech-page__fg-title">
-                    FraudGuard
-                  </h3>
-
-                  <p className="tech-page__fg-desc">
-                    An intelligent fraud detection platform designed to analyse transaction data,
-                    identify suspicious patterns and present actionable insights through an
-                    interactive interface.
-                  </p>
-
-                  <div className="tech-page__fg-stack-block">
-                    <span className="tech-page__mono-label">TECH STACK // DEPENDENCIES</span>
-                    <ul className="tech-page__stack-pills" aria-label="FraudGuard technology stack">
-                      {FRAUDGUARD_STACK.map((tech) => (
-                        <li key={tech}>{tech}</li>
-                      ))}
-                    </ul>
+                <div className="tech-page__fg-topbar">
+                  <div className="tech-page__fg-badges">
+                    <span className="tech-page__project-id">
+                      {featuredProject.projectCode || 'PRJ_01'}
+                    </span>
+                    <span className="tech-page__featured-badge">
+                      <span className="tech-page__badge-dot" aria-hidden="true" />
+                      Featured Project · {featuredProject.status || 'Live'}
+                    </span>
                   </div>
-
-                  <div className="tech-page__fg-actions">
-                    <a
-                      href="https://frauddguard.streamlit.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tech-page__btn tech-page__btn--primary"
-                    >
-                      <span>VIEW LIVE PROJECT</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                    <a
-                      href="https://github.com/Divyanshsoni-1/FraudGuard"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tech-page__btn tech-page__btn--secondary"
-                    >
-                      <span>VIEW SOURCE CODE</span>
-                      <ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  </div>
-                </div>
-
-                <div className="tech-page__fg-modules">
-                  <div className="tech-page__modules-head">
-                    <span className="tech-page__mono-label">ARCHITECTURE // CORE CAPABILITIES</span>
-                    <span className="tech-page__modules-count">07 MODULES</span>
-                  </div>
-
-                  <ol className="tech-page__feature-list">
-                    {FRAUDGUARD_FEATURES.map((feature, index) => (
-                      <li key={feature} className="tech-page__feature-row">
-                        <span className="tech-page__feature-idx">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="tech-page__feature-name">{feature}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            </article>
-
-            {/* PROJECT 02 — DETECTA (Distinct Problem-Solution Concept Layout) */}
-            <article className="tech-page__detecta" aria-labelledby="detecta-title">
-              <div className="tech-page__detecta-header">
-                <div className="tech-page__detecta-id-row">
-                  <span className="tech-page__project-id">PRJ_02</span>
-                  <span className="tech-page__detecta-context">
-                    STUDENT INNOVATION · SMART INDIA HACKATHON 2025
+                  <span className="tech-page__fg-meta">
+                    {featuredProject.contextTag ||
+                      (featuredProject.technologies || []).slice(0, 3).join(' · ').toUpperCase()}
                   </span>
                 </div>
 
-                <div className="tech-page__detecta-title-row">
-                  <h3 id="detecta-title" className="tech-page__detecta-title">
-                    Detecta
-                  </h3>
-                  <p className="tech-page__detecta-desc">
-                    A certificate and academic credential verification concept focused on addressing
-                    fake degree and document fraud through a digital verification platform.
-                  </p>
-                </div>
-              </div>
+                <div className="tech-page__fg-grid">
+                  <div className="tech-page__fg-overview">
+                    <h3 id="featured-tech-title" className="tech-page__fg-title">
+                      {featuredProject.title}
+                    </h3>
 
-              <div className="tech-page__detecta-flow">
-                {DETECTA_FLOW.map((block, index) => (
-                  <div key={block.tag} className="tech-page__detecta-node">
-                    <span className="tech-page__detecta-tag">{block.tag}</span>
-                    <h4 className="tech-page__detecta-node-title">{block.title}</h4>
-                    <p className="tech-page__detecta-node-text">{block.text}</p>
-                    {index < DETECTA_FLOW.length - 1 && (
-                      <span className="tech-page__detecta-arrow" aria-hidden="true">
-                        →
-                      </span>
+                    <p className="tech-page__fg-desc">{featuredProject.description}</p>
+
+                    {featuredProject.thumbnailUrl && (
+                      <div style={{ marginTop: '14px' }}>
+                        <img
+                          src={featuredProject.thumbnailUrl}
+                          alt={featuredProject.title}
+                          style={{
+                            maxWidth: '100%',
+                            borderRadius: '4px',
+                            border: '1px solid rgba(255,255,255,0.12)',
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {featuredProject.technologies?.length > 0 && (
+                      <div className="tech-page__fg-stack-block">
+                        <span className="tech-page__mono-label">TECH STACK // DEPENDENCIES</span>
+                        <ul
+                          className="tech-page__stack-pills"
+                          aria-label={`${featuredProject.title} technology stack`}
+                        >
+                          {featuredProject.technologies.map((tech) => (
+                            <li key={tech}>{tech}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {(featuredProject.liveUrl || featuredProject.githubUrl) && (
+                      <div className="tech-page__fg-actions">
+                        {featuredProject.liveUrl && (
+                          <a
+                            href={featuredProject.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tech-page__btn tech-page__btn--primary"
+                          >
+                            <span>VIEW LIVE PROJECT</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                        {featuredProject.githubUrl && (
+                          <a
+                            href={featuredProject.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tech-page__btn tech-page__btn--secondary"
+                          >
+                            <span>VIEW SOURCE CODE</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
-                ))}
-              </div>
-            </article>
+
+                  {featuredProject.features?.length > 0 && (
+                    <div className="tech-page__fg-modules">
+                      <div className="tech-page__modules-head">
+                        <span className="tech-page__mono-label">
+                          ARCHITECTURE // CORE CAPABILITIES
+                        </span>
+                        <span className="tech-page__modules-count">
+                          {String(featuredProject.features.length).padStart(2, '0')} MODULES
+                        </span>
+                      </div>
+
+                      <ol className="tech-page__feature-list">
+                        {featuredProject.features.map((feature, index) => (
+                          <li key={feature} className="tech-page__feature-row">
+                            <span className="tech-page__feature-idx">
+                              {String(index + 1).padStart(2, '0')}
+                            </span>
+                            <span className="tech-page__feature-name">{feature}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  )}
+                </div>
+              </article>
+            )}
+
+            {secondaryProjects.map((project, idx) => (
+              <article
+                key={project.id || project.slug || project.title}
+                className="tech-page__detecta"
+                aria-labelledby={`tech-proj-${project.id || idx}`}
+              >
+                <div className="tech-page__detecta-header">
+                  <div className="tech-page__detecta-id-row">
+                    <span className="tech-page__project-id">
+                      {project.projectCode || `PRJ_${String(idx + 2).padStart(2, '0')}`}
+                    </span>
+                    <span className="tech-page__detecta-context">
+                      {project.contextTag || project.status || 'PROJECT'}
+                    </span>
+                  </div>
+
+                  <div className="tech-page__detecta-title-row">
+                    <h3 id={`tech-proj-${project.id || idx}`} className="tech-page__detecta-title">
+                      {project.title}
+                    </h3>
+                    <p className="tech-page__detecta-desc">{project.description}</p>
+                  </div>
+                </div>
+
+                {project.highlights?.length > 0 ? (
+                  <div className="tech-page__detecta-flow">
+                    {project.highlights.map((block, bIdx) => (
+                      <div key={block.tag} className="tech-page__detecta-node">
+                        <span className="tech-page__detecta-tag">{block.tag}</span>
+                        <h4 className="tech-page__detecta-node-title">{block.title}</h4>
+                        <p className="tech-page__detecta-node-text">{block.text}</p>
+                        {bIdx < project.highlights.length - 1 && (
+                          <span className="tech-page__detecta-arrow" aria-hidden="true">
+                            →
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    {project.technologies?.length > 0 && (
+                      <ul className="tech-page__stack-pills" style={{ marginTop: '18px' }}>
+                        {project.technologies.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {(project.liveUrl || project.githubUrl) && (
+                      <div className="tech-page__fg-actions" style={{ marginTop: '18px' }}>
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tech-page__btn tech-page__btn--primary"
+                          >
+                            <span>VIEW LIVE PROJECT</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                        {project.githubUrl && (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="tech-page__btn tech-page__btn--secondary"
+                          >
+                            <span>VIEW SOURCE CODE</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </article>
+            ))}
           </div>
         </section>
 

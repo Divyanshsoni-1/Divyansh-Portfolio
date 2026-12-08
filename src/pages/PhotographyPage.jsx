@@ -1,110 +1,145 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
+import { fetchPublicPhotos } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import {
+  computeCategoryCounts,
   FEATURED_PHOTO_ID,
-  getCategoryCounts,
-  PHOTO_CATEGORIES,
+  MAIN_ARCHIVE_CATEGORIES,
+  mapDbPhotoToCatalogItem,
+  matchesMainCategory,
   PHOTO_COLLECTION,
 } from '../data/photographyCatalog';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import PhotoLightbox from '../components/PhotoLightbox';
 import './PhotographyPage.css';
 
-function getGalleryCardLayout(photo, index) {
-  const ratio = photo.width && photo.height ? photo.width / photo.height : 1;
-  const isLandscape = ratio >= 1.2;
+const transformPublicPhotos = (res) =>
+  Array.isArray(res?.photos) ? res.photos.map(mapDbPhotoToCatalogItem) : null;
 
-  if (isLandscape) {
-    if (index % 5 === 0) return 'is-lead';
-    if (index % 5 === 3) return 'is-wide';
-    return 'is-medium';
-  }
-
-  if (index % 4 === 1) return 'is-tall';
-  return 'is-compact';
+function getViewportColumnCount() {
+  if (typeof window === 'undefined') return 3;
+  if (window.innerWidth <= 600) return 1;
+  if (window.innerWidth <= 1023) return 2;
+  return 3;
 }
 
-const ARCHIVE_CATEGORY_CARDS = [
-  { id: 'events', index: '01', previewId: 'concert-DSC_9745', objectPosition: 'center 42%' },
-  { id: 'people', index: '02', previewId: 'portrait-IMG_0181', objectPosition: 'center 22%' },
-  { id: 'commercial', index: '03', previewId: 'travel-_MG_6527', objectPosition: 'center 45%' },
-  { id: 'nature-travel', index: '04', previewId: 'travel-_MG_6653', objectPosition: 'center 42%' },
-];
+function distributeMasonryColumns(items, maxColumns) {
+  const colCount = Math.max(1, Math.min(maxColumns, items.length || 1));
+  const columns = Array.from({ length: colCount }, () => []);
+  const heights = new Array(colCount).fill(0);
+
+  items.forEach((photo, index) => {
+    let targetCol = 0;
+    for (let i = 1; i < colCount; i += 1) {
+      if (heights[i] < heights[targetCol]) {
+        targetCol = i;
+      }
+    }
+    const aspectRatio = photo.width && photo.height ? photo.height / photo.width : 1;
+    columns[targetCol].push({ photo, index });
+    // Estimate visual column weight (normalized photo height + caption/metadata allowance)
+    heights[targetCol] += aspectRatio + 0.32;
+  });
+
+  return columns;
+}
+
+const ARCHIVE_CATEGORY_CARDS = MAIN_ARCHIVE_CATEGORIES;
 
 export default function PhotographyPage({ sections = [] }) {
   const pageRef = useRef(null);
   const galleryRef = useRef(null);
   const hasFilteredOnceRef = useRef(false);
 
+  const settings = useWebsiteSettings();
+  const photos = usePublicResource(fetchPublicPhotos, PHOTO_COLLECTION, transformPublicPhotos);
+
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedSubcategory, setSelectedSubcategory] = useState(null);
+  const [maxColumns, setMaxColumns] = useState(getViewportColumnCount);
   const [menuOpen, setMenuOpen] = useState(false);
   const [lightboxState, setLightboxState] = useState(null);
 
-  const counts = useMemo(() => getCategoryCounts(), []);
+  const counts = useMemo(() => computeCategoryCounts(photos), [photos]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setMaxColumns(getViewportColumnCount());
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const featuredPhoto = useMemo(
-    () => PHOTO_COLLECTION.find((item) => item.id === FEATURED_PHOTO_ID) || PHOTO_COLLECTION[0],
-    []
+    () =>
+      photos.find((item) => item.featured) ||
+      photos.find((item) => item.id === FEATURED_PHOTO_ID) ||
+      photos[0],
+    [photos]
   );
 
   const archiveCards = useMemo(() => {
-    const byId = new Map(PHOTO_COLLECTION.map((item) => [item.id, item]));
-    const catById = new Map(PHOTO_CATEGORIES.map((cat) => [cat.id, cat]));
+    const byId = new Map(photos.map((item) => [item.id, item]));
 
-    return ARCHIVE_CATEGORY_CARDS.map((card) => {
-      const cat = catById.get(card.id);
-      if (!cat) return null;
-      return {
-        ...card,
-        label: cat.label,
-        count: counts.byCategory[cat.id] || 0,
-        previewPhoto: byId.get(card.previewId) || null,
-      };
-    }).filter(Boolean);
-  }, [counts.byCategory]);
+    return ARCHIVE_CATEGORY_CARDS.map((card) => ({
+      ...card,
+      count: counts.byMainCategory[card.id] || 0,
+      previewPhoto: card.previewId ? byId.get(card.previewId) || null : null,
+    }));
+  }, [counts.byMainCategory, photos]);
 
   const activeCategoryObj = useMemo(
-    () => PHOTO_CATEGORIES.find((cat) => cat.id === selectedCategory) || null,
+    () => MAIN_ARCHIVE_CATEGORIES.find((cat) => cat.id === selectedCategory) || null,
     [selectedCategory]
   );
 
-  const populatedSubcategoryShortcuts = useMemo(() => {
-    const shortcuts = [];
-    for (const category of PHOTO_CATEGORIES) {
-      for (const sub of category.subcategories) {
-        const count = counts.bySubcategory[`${category.id}:${sub.id}`] || 0;
-        if (count > 0) {
-          shortcuts.push({
-            categoryId: category.id,
-            subcategoryId: sub.id,
-            label: sub.label,
-            count,
-          });
-        }
-      }
-    }
-    return shortcuts;
-  }, [counts.bySubcategory]);
+  const sourceCategoryForSubtabs = useMemo(() => {
+    if (selectedCategory === 'commercial') return 'commercial';
+    if (selectedCategory === 'portraits') return 'people';
+    return null;
+  }, [selectedCategory]);
+
+  const populatedQuickShortcuts = useMemo(
+    () =>
+      MAIN_ARCHIVE_CATEGORIES.map((cat) => ({
+        id: cat.id,
+        label: cat.displayName,
+        count: counts.byMainCategory[cat.id] || 0,
+      })).filter((item) => item.count > 0),
+    [counts.byMainCategory]
+  );
 
   const filteredPhotos = useMemo(() => {
     if (selectedCategory === 'all') {
-      return PHOTO_COLLECTION;
+      return photos;
     }
-    if (selectedSubcategory) {
-      return PHOTO_COLLECTION.filter(
-        (photo) => photo.category === selectedCategory && photo.subcategory === selectedSubcategory
+
+    let list = photos.filter((photo) => matchesMainCategory(photo, selectedCategory));
+
+    if (selectedSubcategory && sourceCategoryForSubtabs) {
+      list = list.filter(
+        (photo) =>
+          photo.category === sourceCategoryForSubtabs &&
+          photo.subcategory === selectedSubcategory
       );
     }
-    return PHOTO_COLLECTION.filter((photo) => photo.category === selectedCategory);
-  }, [selectedCategory, selectedSubcategory]);
+
+    return list;
+  }, [photos, selectedCategory, selectedSubcategory, sourceCategoryForSubtabs]);
+
+  const masonryColumns = useMemo(
+    () => distributeMasonryColumns(filteredPhotos, maxColumns),
+    [filteredPhotos, maxColumns]
+  );
 
   const activeViewLabel = useMemo(() => {
     if (selectedCategory === 'all') {
       return 'ALL FRAMES';
     }
-    if (selectedSubcategory && activeCategoryObj) {
+    if (selectedSubcategory && activeCategoryObj?.subcategories) {
       const sub = activeCategoryObj.subcategories.find((s) => s.id === selectedSubcategory);
       return `${activeCategoryObj.label} // ${sub ? sub.label.toUpperCase() : selectedSubcategory.toUpperCase()}`;
     }
@@ -175,9 +210,9 @@ export default function PhotographyPage({ sections = [] }) {
     setSelectedSubcategory(subcategoryId);
   };
 
-  const handleQuickJumpSubcategory = (categoryId, subcategoryId) => {
+  const handleQuickJump = (categoryId) => {
     setSelectedCategory(categoryId);
-    setSelectedSubcategory(subcategoryId);
+    setSelectedSubcategory(null);
   };
 
   const handleOpenGalleryPhoto = (index) => {
@@ -186,9 +221,9 @@ export default function PhotographyPage({ sections = [] }) {
 
   const handleOpenFeatured = () => {
     if (!featuredPhoto) return;
-    const indexInAll = PHOTO_COLLECTION.findIndex((item) => item.id === featuredPhoto.id);
+    const indexInAll = photos.findIndex((item) => item.id === featuredPhoto.id);
     setLightboxState({
-      items: PHOTO_COLLECTION,
+      items: photos,
       index: indexInAll >= 0 ? indexInAll : 0,
     });
   };
@@ -211,7 +246,7 @@ export default function PhotographyPage({ sections = [] }) {
       <header className="pg-topbar pg-reveal">
         <div className="pg-topbar__left">
           <Link to="/" className="pg-wordmark">
-            DIVYANSH SONI
+            {settings.brandName}
           </Link>
           <Link to="/" className="pg-home-pill">
             <span aria-hidden="true">←</span>
@@ -220,7 +255,7 @@ export default function PhotographyPage({ sections = [] }) {
         </div>
 
         <div className="pg-topbar__right">
-          <span className="pg-year">PORTFOLIO / 2026</span>
+          <span className="pg-year">{settings.portfolioYear}</span>
           <button
             type="button"
             className="pg-menu-btn"
@@ -358,10 +393,10 @@ export default function PhotographyPage({ sections = [] }) {
                   aria-selected={isActive}
                   className={`pg-archive-card ${isActive ? 'is-active' : ''} ${
                     card.count === 0 ? 'is-empty' : ''
-                  }`}
+                  } ${!card.previewPhoto ? 'is-placeholder' : ''}`}
                   onClick={() => handleSelectCategory(card.id)}
                 >
-                  {card.previewPhoto && (
+                  {card.previewPhoto ? (
                     <img
                       src={card.previewPhoto.src}
                       alt={`${card.label} category preview`}
@@ -370,6 +405,12 @@ export default function PhotographyPage({ sections = [] }) {
                       style={{ objectPosition: card.objectPosition }}
                       className="pg-archive-card__img"
                     />
+                  ) : (
+                    <span className="pg-archive-card__placeholder" aria-hidden="true">
+                      <span className="pg-archive-card__placeholder-mark">
+                        {card.index} // CURATING ARCHIVE
+                      </span>
+                    </span>
                   )}
                   <span className="pg-archive-card__scrim" aria-hidden="true" />
 
@@ -393,13 +434,13 @@ export default function PhotographyPage({ sections = [] }) {
             })}
           </div>
 
-          {activeCategoryObj ? (
+          {activeCategoryObj?.subcategories?.length ? (
             <div
               className="pg-deck__subbar"
               role="group"
               aria-label={`${activeCategoryObj.label} subcategories`}
             >
-              {(counts.byCategory[activeCategoryObj.id] || 0) > 0 && (
+              {(counts.byMainCategory[activeCategoryObj.id] || 0) > 0 && (
                 <button
                   type="button"
                   className={`pg-deck__subtab ${selectedSubcategory === null ? 'is-active' : ''}`}
@@ -407,13 +448,14 @@ export default function PhotographyPage({ sections = [] }) {
                 >
                   <span>ALL {activeCategoryObj.label}</span>
                   <span className="pg-deck__subcount">
-                    {String(counts.byCategory[activeCategoryObj.id]).padStart(2, '0')}
+                    {String(counts.byMainCategory[activeCategoryObj.id]).padStart(2, '0')}
                   </span>
                 </button>
               )}
 
               {activeCategoryObj.subcategories.map((sub) => {
-                const subCount = counts.bySubcategory[`${activeCategoryObj.id}:${sub.id}`] || 0;
+                const subCount =
+                  counts.bySubcategory[`${sourceCategoryForSubtabs}:${sub.id}`] || 0;
                 const isSubActive = selectedSubcategory === sub.id;
                 return (
                   <button
@@ -433,15 +475,16 @@ export default function PhotographyPage({ sections = [] }) {
               })}
             </div>
           ) : (
-            populatedSubcategoryShortcuts.length > 0 && (
+            selectedCategory === 'all' &&
+            populatedQuickShortcuts.length > 0 && (
               <div className="pg-deck__subbar" aria-label="Active collection shortcuts">
-                <span className="pg-deck__subbar-hint">ACTIVE DROPS //</span>
-                {populatedSubcategoryShortcuts.map((item) => (
+                <span className="pg-deck__subbar-hint">ACTIVE COLLECTIONS //</span>
+                {populatedQuickShortcuts.map((item) => (
                   <button
-                    key={`${item.categoryId}:${item.subcategoryId}`}
+                    key={item.id}
                     type="button"
                     className="pg-deck__subtab pg-deck__subtab--shortcut"
-                    onClick={() => handleQuickJumpSubcategory(item.categoryId, item.subcategoryId)}
+                    onClick={() => handleQuickJump(item.id)}
                   >
                     <span>{item.label}</span>
                     <span className="pg-deck__subcount">
@@ -454,88 +497,96 @@ export default function PhotographyPage({ sections = [] }) {
           )}
         </section>
 
-        {/* EXPERIMENTAL EDITORIAL GALLERY */}
+        {/* CURATED EDITORIAL MASONRY GALLERY */}
         <section
           ref={galleryRef}
           className="pg-gallery-section"
           aria-label="Photography gallery"
         >
+
           {filteredPhotos.length > 0 ? (
-            <div className="pg-gallery">
-              {filteredPhotos.map((photo, index) => {
-                const layoutVariant = getGalleryCardLayout(photo, index);
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    className={`pg-card ${layoutVariant}`}
-                    onClick={() => handleOpenGalleryPhoto(index)}
-                    aria-label={`View ${photo.title} (${photo.subcategoryLabel})`}
-                  >
-                    <div className="pg-card__topmeta">
-                      <span className="pg-card__index">
-                        NO.{String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="pg-card__cat">
-                        {photo.subcategoryLabel.toUpperCase()}
-                      </span>
-                    </div>
-
-                    <div
-                      className="pg-card__frame"
-                      style={
-                        photo.width && photo.height
-                          ? { aspectRatio: `${photo.width} / ${photo.height}` }
-                          : undefined
-                      }
+            <div
+              className={`pg-masonry ${
+                filteredPhotos.length === 1 ? 'is-single' : ''
+              }`}
+            >
+              {masonryColumns.map((columnItems, colIndex) => (
+                <div key={`col-${colIndex}`} className="pg-masonry__col">
+                  {columnItems.map(({ photo, index }) => (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      className="pg-card"
+                      onClick={() => handleOpenGalleryPhoto(index)}
+                      aria-label={`View ${photo.title} (${photo.subcategoryLabel})`}
                     >
-                      <img
-                        src={photo.src}
-                        alt={photo.title}
-                        loading="lazy"
-                        decoding="async"
-                        width={photo.width || undefined}
-                        height={photo.height || undefined}
-                        className="pg-card__img"
-                      />
-                      <span className="pg-card__hover-pill" aria-hidden="true">
-                        VIEW ↗
-                      </span>
-                    </div>
+                      <div className="pg-card__topmeta">
+                        <span className="pg-card__index">
+                          NO.{String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="pg-card__cat">
+                          {photo.subcategoryLabel.toUpperCase()}
+                        </span>
+                      </div>
 
-                    <div className="pg-card__caption">
-                      <span className="pg-card__title">{photo.title}</span>
-                      <span className="pg-card__series">
-                        {photo.series || photo.categoryLabel}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
+                      <div
+                        className="pg-card__frame"
+                        style={
+                          photo.width && photo.height
+                            ? { aspectRatio: `${photo.width} / ${photo.height}` }
+                            : undefined
+                        }
+                      >
+                        <img
+                          src={photo.src}
+                          alt={photo.title}
+                          loading="lazy"
+                          decoding="async"
+                          width={photo.width || undefined}
+                          height={photo.height || undefined}
+                          className="pg-card__img"
+                        />
+                        <span className="pg-card__hover-pill" aria-hidden="true">
+                          VIEW ↗
+                        </span>
+                      </div>
+
+                      <div className="pg-card__caption">
+                        {photo.subjectCaption && (
+                          <div className="pg-card__artist-row">
+                            <span className="pg-card__artist-dot" aria-hidden="true" />
+                            <span className="pg-card__artist">{photo.subjectCaption}</span>
+                          </div>
+                        )}
+                        <div className="pg-card__meta-row">
+                          <span className="pg-card__title">{photo.title}</span>
+                          <span className="pg-card__series">
+                            {photo.series || photo.categoryLabel}
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              ))}
             </div>
           ) : (
             <div className="pg-empty">
-              <p className="pg-empty__eyebrow">
-                {activeCategoryObj?.label}
-                {selectedSubcategory
-                  ? ` // ${
-                      activeCategoryObj?.subcategories.find((s) => s.id === selectedSubcategory)
-                        ?.label
-                    }`
-                  : ''}
-              </p>
+              <p className="pg-empty__eyebrow">{activeViewLabel}</p>
               <h2 className="pg-empty__title">THIS ROLL IS STILL DEVELOPING.</h2>
               <p className="pg-empty__copy">
-                No curated frames live in this folder yet—new work lands here automatically as it
-                gets selected.
+                No curated frames live in this collection yet—new work lands here as selections are
+                finalized.
               </p>
-              <button
-                type="button"
-                className="pg-empty__reset"
-                onClick={() => handleSelectCategory('all')}
-              >
-                BACK TO ALL {counts.total} FRAMES ↗
-              </button>
+              <div className="pg-empty__actions">
+                <button
+                  type="button"
+                  className="pg-empty__reset"
+                  onClick={() => handleSelectCategory('all')}
+                >
+                  VIEW ALL {counts.total} FRAMES ↗
+                </button>
+              </div>
             </div>
           )}
         </section>

@@ -11,6 +11,8 @@ import {
   Phone,
   Send,
 } from 'lucide-react';
+import { submitPublicEnquiry } from '../api/enquiriesApi';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './ContactPage.css';
 
@@ -69,6 +71,15 @@ export default function ContactPage({ sections = [] }) {
   const emailInputRef = useRef(null);
   const subjectInputRef = useRef(null);
   const messageInputRef = useRef(null);
+
+  const settings = useWebsiteSettings();
+  const activeEmail = settings.contactEmail || CONTACT_EMAIL;
+  const activePhoneDisplay = settings.contactPhone || CONTACT_PHONE_DISPLAY;
+  const activePhoneHref = activePhoneDisplay
+    ? `tel:${activePhoneDisplay.replace(/\s+/g, '')}`
+    : CONTACT_PHONE_HREF;
+  const activeInstagramHandle = settings.instagramHandle || INSTAGRAM_HANDLE;
+  const activeInstagramUrl = settings.instagramUrl || INSTAGRAM_URL;
 
   const formIdPrefix = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -203,42 +214,54 @@ export default function ContactPage({ sections = [] }) {
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
 
-    const hasConfig =
+    const hasEmailConfig =
       isValidEnvValue(serviceId, 'your_emailjs_service_id') &&
       isValidEnvValue(templateId, 'your_emailjs_template_id') &&
       isValidEnvValue(publicKey, 'your_emailjs_public_key');
 
-    if (!hasConfig) {
-      setSubmitStatus({
-        type: 'error',
-        message:
-          `Email delivery is not configured in this environment yet. Please email ${CONTACT_EMAIL} directly or add your EmailJS credentials in .env.`,
-      });
-      return;
-    }
+    const payload = {
+      name: formData.fullName.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+      companyWebsite: formData.companyWebsite,
+    };
 
     submittingRef.current = true;
     setIsSubmitting(true);
 
     try {
-      const response = await emailjs.send(
-        serviceId.trim(),
-        templateId.trim(),
-        {
-          from_name: formData.fullName.trim(),
-          from_email: formData.email.trim(),
-          reply_to: formData.email.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
-          to_name: 'Divyansh Soni',
-          to_email: CONTACT_EMAIL,
-        },
-        {
-          publicKey: publicKey.trim(),
-        }
-      );
+      const apiPromise = submitPublicEnquiry(payload);
+      const emailPromise = hasEmailConfig
+        ? emailjs.send(
+            serviceId.trim(),
+            templateId.trim(),
+            {
+              from_name: payload.name,
+              from_email: payload.email,
+              reply_to: payload.email,
+              subject: payload.subject,
+              message: payload.message,
+              to_name: 'Divyansh Soni',
+              to_email: CONTACT_EMAIL,
+            },
+            {
+              publicKey: publicKey.trim(),
+            }
+          )
+        : Promise.resolve({ skipped: true });
 
-      if (response && response.status >= 200 && response.status < 300) {
+      const [apiResult, emailResult] = await Promise.allSettled([apiPromise, emailPromise]);
+
+      const dbSaved = apiResult.status === 'fulfilled' && Boolean(apiResult.value?.success);
+      const emailSent =
+        hasEmailConfig &&
+        emailResult.status === 'fulfilled' &&
+        emailResult.value &&
+        emailResult.value.status >= 200 &&
+        emailResult.value.status < 300;
+
+      if (emailSent) {
         setFormData(INITIAL_FORM);
         setFieldErrors({});
         setSubmitStatus({
@@ -246,22 +269,41 @@ export default function ContactPage({ sections = [] }) {
           message:
             'Thank you. Your message has been sent and I will get back to you soon.',
         });
-      } else {
+      } else if (dbSaved) {
+        setFormData(INITIAL_FORM);
+        setFieldErrors({});
+        setSubmitStatus({
+          type: 'success',
+          message:
+            'Thank you. Your enquiry has been received and saved. I will get back to you soon.',
+        });
+      } else if (!hasEmailConfig) {
+        const apiMessage =
+          apiResult.status === 'rejected' && apiResult.reason?.status === 429
+            ? apiResult.reason.message
+            : null;
         setSubmitStatus({
           type: 'error',
           message:
-            `We could not confirm delivery right now. Please try again or email ${CONTACT_EMAIL} directly.`,
+            apiMessage ||
+            `Unable to send your enquiry right now. Please try again shortly or email ${CONTACT_EMAIL} directly.`,
+        });
+      } else {
+        const emailError = emailResult.status === 'rejected' ? emailResult.reason : null;
+        const detail =
+          typeof emailError?.text === 'string' && emailError.text.trim()
+            ? ` (${emailError.text.trim()})`
+            : '';
+        setSubmitStatus({
+          type: 'error',
+          message:
+            `Failed to send your message${detail}. Please try again or email ${CONTACT_EMAIL} directly.`,
         });
       }
-    } catch (error) {
-      const detail =
-        typeof error?.text === 'string' && error.text.trim()
-          ? ` (${error.text.trim()})`
-          : '';
+    } catch {
       setSubmitStatus({
         type: 'error',
-        message:
-          `Failed to send your message${detail}. Please try again or email ${CONTACT_EMAIL} directly.`,
+        message: `Failed to send your message. Please try again or email ${CONTACT_EMAIL} directly.`,
       });
     } finally {
       submittingRef.current = false;
@@ -274,7 +316,7 @@ export default function ContactPage({ sections = [] }) {
       <header className="contact-page__topbar contact-page__reveal">
         <div className="contact-page__topbar-left">
           <Link to="/" className="contact-page__wordmark">
-            DIVYANSH SONI
+            {settings.brandName}
           </Link>
           <Link to="/" className="contact-page__home-link">
             <span aria-hidden="true">←</span>
@@ -283,7 +325,7 @@ export default function ContactPage({ sections = [] }) {
         </div>
 
         <div className="contact-page__topbar-right">
-          <span className="contact-page__year">PORTFOLIO / 2026</span>
+          <span className="contact-page__year">{settings.portfolioYear}</span>
           <button
             type="button"
             className="contact-page__menu-btn"
@@ -303,15 +345,14 @@ export default function ContactPage({ sections = [] }) {
       <main className="contact-page__container">
         <section className="contact-page__hero" aria-labelledby="contact-heading">
           <p className="contact-page__eyebrow contact-page__reveal">
-            JAIPUR, INDIA <span aria-hidden="true">/</span> DIRECT ENQUIRIES
+            {settings.locationLabel} <span aria-hidden="true">/</span> DIRECT ENQUIRIES
           </p>
           <h1 id="contact-heading" className="contact-page__heading contact-page__reveal">
             LET&apos;S <em className="contact-page__serif-accent">CONNECT</em>
             <span className="contact-page__dot">.</span>
           </h1>
           <p className="contact-page__subtitle contact-page__reveal">
-            Available for photography assignments, social media management, creative collaborations
-            and technology discussions.
+            {settings.availabilityText}
           </p>
         </section>
 
@@ -324,16 +365,16 @@ export default function ContactPage({ sections = [] }) {
               <ul className="contact-page__channels">
                 <li>
                   <a
-                    href={`mailto:${CONTACT_EMAIL}`}
+                    href={`mailto:${activeEmail}`}
                     className="contact-page__channel-card"
-                    aria-label={`Email Divyansh Soni at ${CONTACT_EMAIL}`}
+                    aria-label={`Email Divyansh Soni at ${activeEmail}`}
                   >
                     <span className="contact-page__channel-icon" aria-hidden="true">
                       <Mail size={18} strokeWidth={1.7} />
                     </span>
                     <span className="contact-page__channel-body">
                       <span className="contact-page__channel-label">EMAIL</span>
-                      <span className="contact-page__channel-value">{CONTACT_EMAIL}</span>
+                      <span className="contact-page__channel-value">{activeEmail}</span>
                     </span>
                     <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
                   </a>
@@ -341,16 +382,16 @@ export default function ContactPage({ sections = [] }) {
 
                 <li>
                   <a
-                    href={CONTACT_PHONE_HREF}
+                    href={activePhoneHref}
                     className="contact-page__channel-card"
-                    aria-label={`Call ${CONTACT_PHONE_DISPLAY}`}
+                    aria-label={`Call ${activePhoneDisplay}`}
                   >
                     <span className="contact-page__channel-icon" aria-hidden="true">
                       <Phone size={18} strokeWidth={1.7} />
                     </span>
                     <span className="contact-page__channel-body">
                       <span className="contact-page__channel-label">PHONE</span>
-                      <span className="contact-page__channel-value">{CONTACT_PHONE_DISPLAY}</span>
+                      <span className="contact-page__channel-value">{activePhoneDisplay}</span>
                     </span>
                     <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
                   </a>
@@ -358,18 +399,18 @@ export default function ContactPage({ sections = [] }) {
 
                 <li>
                   <a
-                    href={INSTAGRAM_URL}
+                    href={activeInstagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="contact-page__channel-card"
-                    aria-label={`Visit Instagram profile ${INSTAGRAM_HANDLE}`}
+                    aria-label={`Visit Instagram profile ${activeInstagramHandle}`}
                   >
                     <span className="contact-page__channel-icon" aria-hidden="true">
                       <InstagramIcon size={18} />
                     </span>
                     <span className="contact-page__channel-body">
                       <span className="contact-page__channel-label">INSTAGRAM</span>
-                      <span className="contact-page__channel-value">{INSTAGRAM_HANDLE}</span>
+                      <span className="contact-page__channel-value">{activeInstagramHandle}</span>
                     </span>
                     <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
                   </a>
@@ -590,7 +631,7 @@ export default function ContactPage({ sections = [] }) {
                   )}
                 </button>
                 <span className="contact-page__recipient-note">
-                  Delivers directly to {CONTACT_EMAIL}
+                  Delivers directly to {activeEmail}
                 </span>
               </div>
             </form>
@@ -601,21 +642,21 @@ export default function ContactPage({ sections = [] }) {
       <footer className="contact-page__footer">
         <div className="contact-page__footer-links">
           <a
-            href={INSTAGRAM_URL}
+            href={activeInstagramUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="contact-page__footer-link"
           >
             <InstagramIcon size={13} />
-            <span>{INSTAGRAM_HANDLE}</span>
+            <span>{activeInstagramHandle}</span>
           </a>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="contact-page__footer-link">
+          <a href={`mailto:${activeEmail}`} className="contact-page__footer-link">
             <Mail size={13} aria-hidden="true" />
-            <span>{CONTACT_EMAIL}</span>
+            <span>{activeEmail}</span>
           </a>
-          <a href={CONTACT_PHONE_HREF} className="contact-page__footer-link">
+          <a href={activePhoneHref} className="contact-page__footer-link">
             <Phone size={13} aria-hidden="true" />
-            <span>{CONTACT_PHONE_DISPLAY}</span>
+            <span>{activePhoneDisplay}</span>
           </a>
         </div>
 

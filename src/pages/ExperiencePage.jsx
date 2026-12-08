@@ -3,9 +3,44 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
-import { PHOTO_COLLECTION } from '../data/photographyCatalog';
+import { fetchPublicExperience, fetchPublicPhotos } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { mapDbPhotoToCatalogItem, PHOTO_COLLECTION } from '../data/photographyCatalog';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './ExperiencePage.css';
+
+const transformExperienceList = (res) => {
+  if (!Array.isArray(res?.experiences)) return null;
+  return res.experiences.map((exp, idx) => ({
+    index: String(idx + 1).padStart(2, '0'),
+    id: exp.id || exp.slug,
+    eyebrow:
+      exp.eyebrow ||
+      (exp.startDate || exp.currentlyWorking || exp.endDate
+        ? `${exp.organization.toUpperCase()} · ${exp.startDate || ''}${
+            exp.currentlyWorking ? ' — PRESENT' : exp.endDate ? ` — ${exp.endDate}` : ''
+          }`
+        : exp.organization.toUpperCase()),
+    title:
+      exp.role && exp.organization && !exp.role.includes(exp.organization)
+        ? `${exp.role} — ${exp.organization}`
+        : exp.role || exp.organization,
+    summary: exp.description,
+    highlights: Array.isArray(exp.highlights) ? exp.highlights : [],
+    links: Array.isArray(exp.links)
+      ? exp.links.map((l) => ({ label: l.label, href: l.url, primary: Boolean(l.primary) }))
+      : [],
+    reportedMetrics:
+      Array.isArray(exp.reportedMetrics) && exp.reportedMetrics.length > 0
+        ? exp.reportedMetrics
+        : undefined,
+    reportedNote: exp.reportedNote || '',
+    hasArchivePreview: Boolean(exp.hasArchivePreview),
+  }));
+};
+
+const transformExpStills = (res) =>
+  Array.isArray(res?.photos) ? res.photos.map(mapDbPhotoToCatalogItem) : null;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -131,13 +166,19 @@ const TOOLS_AND_WORKFLOW = [
 export default function ExperiencePage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const timelineEntries = usePublicResource(
+    fetchPublicExperience,
+    TIMELINE_ENTRIES,
+    transformExperienceList
+  );
+  const publicPhotos = usePublicResource(fetchPublicPhotos, PHOTO_COLLECTION, transformExpStills);
 
   const archiveStills = useMemo(() => {
     const picked = ['concert-IMG_5535', 'portrait-IMG_0181']
-      .map((id) => PHOTO_COLLECTION.find((photo) => photo.id === id))
+      .map((id) => publicPhotos.find((photo) => photo.id === id))
       .filter(Boolean);
-    return picked.length > 0 ? picked : PHOTO_COLLECTION.slice(0, 2);
-  }, []);
+    return picked.length > 0 ? picked : publicPhotos.slice(0, 2);
+  }, [publicPhotos]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -261,7 +302,7 @@ export default function ExperiencePage({ sections = [] }) {
           </div>
 
           <ol className="exp-page__timeline">
-            {TIMELINE_ENTRIES.map((entry) => (
+            {timelineEntries.map((entry) => (
               <li key={entry.id} className="exp-page__timeline-item exp-page__scroll-reveal">
                 <div className="exp-page__timeline-marker" aria-hidden="true">
                   <span className="exp-page__timeline-dot" />

@@ -2,11 +2,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { FEATURED_PHOTO_ID, PHOTO_COLLECTION } from '../data/photographyCatalog';
+import { fetchPublicPhotos, fetchPublicSocialProjects, fetchPublicTechProjects } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
+import { FEATURED_PHOTO_ID, mapDbPhotoToCatalogItem, PHOTO_COLLECTION } from '../data/photographyCatalog';
 import heroPortrait from '../assets/hero-portrait.webp.jpg';
 import ParticleScene from './ParticleScene';
 import CreativeIndexDrawer from './CreativeIndexDrawer';
 import './HomeHero.css';
+
+const transformHeroPhotos = (res) =>
+  Array.isArray(res?.photos) ? res.photos.map(mapDbPhotoToCatalogItem) : null;
+const transformHeroSocial = (res) =>
+  Array.isArray(res?.projects)
+    ? res.projects.slice(0, 3).map((p) => ({ name: p.title, role: p.role }))
+    : null;
+const transformHeroTech = (res) => {
+  if (!Array.isArray(res?.projects) || res.projects.length === 0) return null;
+  const featured = res.projects.find((p) => p.featured) || res.projects[0];
+  return Array.isArray(featured?.technologies) && featured.technologies.length > 0
+    ? featured.technologies.slice(0, 6)
+    : null;
+};
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,6 +53,10 @@ export default function HomeHero({ sections = [] }) {
   const heroStageRef = useRef(null);
   const progressBarRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const settings = useWebsiteSettings();
+  const publicPhotos = usePublicResource(fetchPublicPhotos, PHOTO_COLLECTION, transformHeroPhotos);
+  const socialCases = usePublicResource(fetchPublicSocialProjects, SOCIAL_CASES, transformHeroSocial);
+  const techStack = usePublicResource(fetchPublicTechProjects, TECH_STACK, transformHeroTech);
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -44,17 +65,24 @@ export default function HomeHero({ sections = [] }) {
 
   const featuredPhoto = useMemo(
     () =>
-      PHOTO_COLLECTION.find((photo) => photo.id === FEATURED_PHOTO_ID) || PHOTO_COLLECTION[0],
-    []
+      publicPhotos.find((photo) => photo.featured) ||
+      publicPhotos.find((photo) => photo.id === FEATURED_PHOTO_ID) ||
+      publicPhotos[0],
+    [publicPhotos]
   );
 
   const concertStill = useMemo(
     () =>
-      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5745') ||
-      PHOTO_COLLECTION.find((photo) => photo.id === 'concert-IMG_5535') ||
-      PHOTO_COLLECTION[0],
-    []
+      publicPhotos.find((photo) => photo.id === 'concert-IMG_5745') ||
+      publicPhotos.find((photo) => photo.id === 'concert-IMG_5535') ||
+      publicPhotos[0],
+    [publicPhotos]
   );
+
+  const activeRoles =
+    Array.isArray(settings.heroRoles) && settings.heroRoles.length > 0
+      ? settings.heroRoles
+      : IDENTITY_ROLES;
 
   const handleCloseDrawer = useCallback(() => {
     setMenuOpen(false);
@@ -238,13 +266,15 @@ export default function HomeHero({ sections = [] }) {
                 <span className="hero-editorial__sig-dot">.</span>
               </div>
 
-              <p className="hero-editorial__location-sub hero-editorial__reveal">JAIPUR, INDIA</p>
+              <p className="hero-editorial__location-sub hero-editorial__reveal">
+                {settings.locationLabel}
+              </p>
 
               <ul
                 className="hero-editorial__roles hero-editorial__reveal"
                 aria-label="Creative disciplines"
               >
-                {IDENTITY_ROLES.map((role, idx) => (
+                {activeRoles.map((role, idx) => (
                   <li key={role} className="hero-editorial__role-item">
                     {idx > 0 && (
                       <span className="hero-editorial__role-sep" aria-hidden="true">
@@ -265,7 +295,7 @@ export default function HomeHero({ sections = [] }) {
               </h1>
 
               <p className="hero-editorial__subtitle hero-editorial__reveal">
-                Where unscripted frames, social culture, motion and intelligent code converge.
+                {settings.heroSubtitle}
               </p>
 
               <div className="hero-editorial__actions hero-editorial__reveal">
@@ -336,7 +366,7 @@ export default function HomeHero({ sections = [] }) {
           <article className="home-card home-card--photo">
             <div className="home-card__meta">
               <span className="home-card__num">01 — PHOTOGRAPHY</span>
-              <span className="home-card__tag">{PHOTO_COLLECTION.length} CURATED FRAMES</span>
+              <span className="home-card__tag">{publicPhotos.length} CURATED FRAMES</span>
             </div>
 
             {featuredPhoto && (
@@ -367,7 +397,7 @@ export default function HomeHero({ sections = [] }) {
             </div>
 
             <div className="home-card__social-list">
-              {SOCIAL_CASES.map((entry, idx) => (
+              {socialCases.map((entry, idx) => (
                 <div key={entry.name} className="home-card__social-row">
                   <span className="home-card__social-idx">0{idx + 1}</span>
                   <div>
@@ -450,7 +480,7 @@ export default function HomeHero({ sections = [] }) {
                 Fraud Risk Analytics · CSV Diagnostics · Credential Verification
               </p>
               <ul className="home-card__stack">
-                {TECH_STACK.map((item) => (
+                {techStack.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
@@ -526,10 +556,10 @@ export default function HomeHero({ sections = [] }) {
               <span className="hero-editorial__arrow" aria-hidden="true">↗</span>
             </Link>
             <a
-              href="mailto:divyanshsoni090@gmail.com"
+              href={`mailto:${settings.contactEmail}`}
               className="hero-editorial__cta hero-editorial__cta--secondary"
             >
-              <span>DIVYANSHSONI090@GMAIL.COM</span>
+              <span>{settings.contactEmail.toUpperCase()}</span>
               <span className="hero-editorial__arrow" aria-hidden="true">↗</span>
             </a>
           </div>

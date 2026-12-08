@@ -3,10 +3,11 @@ import { createPortal } from 'react-dom';
 import { NavLink, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import heroPortrait from '../assets/hero-portrait.webp.jpg';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import { PHOTO_COLLECTION } from '../data/photographyCatalog';
 import './CreativeIndexDrawer.css';
 
-function getPreviewDescriptor(path, photoById) {
+function getPreviewDescriptor(path, photoById, settings) {
   switch (path) {
     case '/':
       return {
@@ -105,9 +106,9 @@ function getPreviewDescriptor(path, photoById) {
       return {
         kind: 'typo',
         code: '09 // CONNECT',
-        label: 'JAIPUR, INDIA',
+        label: settings?.locationLabel || 'JAIPUR, INDIA',
         headline: "LET'S CONNECT.",
-        subline: 'divyanshsoni090@gmail.com',
+        subline: settings?.contactEmail || 'divyanshsoni090@gmail.com',
       };
     default:
       return {
@@ -139,6 +140,7 @@ export default function CreativeIndexDrawer({
   drawerId = 'creative-index-drawer',
 }) {
   const { pathname } = useLocation();
+  const settings = useWebsiteSettings();
   const drawerRef = useRef(null);
   const closeBtnRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -158,8 +160,8 @@ export default function CreativeIndexDrawer({
 
   const activePreviewPath = hoveredPath || pathname || '/';
   const preview = useMemo(
-    () => getPreviewDescriptor(activePreviewPath, photoById),
-    [activePreviewPath, photoById]
+    () => getPreviewDescriptor(activePreviewPath, photoById, settings),
+    [activePreviewPath, photoById, settings]
   );
 
   useEffect(() => {

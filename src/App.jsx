@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
 import HomeHero from "./components/HomeHero";
 import PhotographyPage from "./pages/PhotographyPage";
@@ -8,7 +9,10 @@ import VideographyPage from "./pages/VideographyPage";
 import TechPage from "./pages/TechPage";
 import ExperiencePage from "./pages/ExperiencePage";
 import SkillsPage from "./pages/SkillsPage";
+import AdminRouteFallback from "./admin/components/AdminRouteFallback";
 import "./App.css";
+
+const AdminRoutes = lazy(() => import("./admin/AdminRoutes"));
 
 const sections = [
   { name: "Home", path: "/" },
@@ -94,6 +98,14 @@ function AppShell() {
       <Routes>
         <Route path="/skills" element={<SkillsPage sections={sections} />} />
       </Routes>
+    );
+  }
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return (
+      <Suspense fallback={<AdminRouteFallback />}>
+        <AdminRoutes />
+      </Suspense>
     );
   }
 

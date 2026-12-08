@@ -9,7 +9,9 @@
     "prebuild": "node scripts/generate-photo-manifest.mjs",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "server:dev": "npm --prefix server run dev",
+    "server:start": "npm --prefix server start"
   },
   "dependencies": {
     "@emailjs/browser": "^5.0.3",

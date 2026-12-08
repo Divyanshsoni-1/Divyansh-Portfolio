@@ -1,9 +1,75 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { fetchPublicSocialProjects } from '../api/publicApi';
+import { usePublicResource } from '../hooks/usePublicResource';
+import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './SocialMediaPage.css';
+
+const DEFAULT_SOCIAL_CASES = [
+  {
+    id: 'the-eventum',
+    title: 'THE EVENTUM',
+    role: 'SOCIAL MEDIA MANAGER',
+    context: 'Campus event discovery and updates platform.',
+    description:
+      'Social media content, event communication, creative planning and audience engagement tailored around campus happenings and real-time updates.',
+    services: [
+      'Social Media Content',
+      'Event Communication',
+      'Creative Planning',
+      'Audience Engagement',
+    ],
+    metrics: [],
+    metricsNote: '',
+    links: [
+      { label: 'VISIT WEBSITE', url: 'https://theeventum.com/', primary: true },
+      { label: 'INSTAGRAM @THE_EVENTUM_', url: 'https://www.instagram.com/the_eventum_/', primary: false },
+    ],
+    featured: true,
+  },
+  {
+    id: 'yelora-travels',
+    title: 'YELORA TRAVELS',
+    role: 'COMMUNITY & SOCIAL MEDIA',
+    context: '',
+    description:
+      'Community engagement, travel-related content and digital communication focused on clear destination storytelling and audience connection.',
+    services: ['Community Engagement', 'Travel Content', 'Digital Communication'],
+    metrics: [],
+    metricsNote: '',
+    links: [
+      {
+        label: 'INSTAGRAM @YELORATRAVELCLUB',
+        url: 'https://www.instagram.com/yeloratravelclub/',
+        primary: false,
+      },
+    ],
+    featured: false,
+  },
+  {
+    id: 'temple-trust',
+    title: 'TEMPLE TRUST',
+    role: 'SOCIAL MEDIA & CONTENT GROWTH',
+    context: '',
+    description:
+      'Structured content planning, visual storytelling and regular publishing built to establish an authentic community presence from the ground up.',
+    services: [],
+    metrics: [
+      { value: '0 → 5K+', label: 'Followers reported' },
+      { value: '1M+', label: 'Reach reported' },
+    ],
+    metricsNote:
+      'Figures above reflect page results as reported for this work rather than independently audited analytics.',
+    links: [],
+    featured: false,
+  },
+];
+
+const transformSocialProjects = (res) =>
+  Array.isArray(res?.projects) ? res.projects : null;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,6 +131,22 @@ const APPROACH_PILLARS = [
 export default function SocialMediaPage({ sections = [] }) {
   const pageRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const settings = useWebsiteSettings();
+  const socialProjects = usePublicResource(
+    fetchPublicSocialProjects,
+    DEFAULT_SOCIAL_CASES,
+    transformSocialProjects
+  );
+
+  const featuredCase = useMemo(
+    () => socialProjects.find((p) => p.featured) || socialProjects[0] || null,
+    [socialProjects]
+  );
+
+  const secondaryCases = useMemo(
+    () => socialProjects.filter((p) => p !== featuredCase),
+    [socialProjects, featuredCase]
+  );
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -112,7 +194,7 @@ export default function SocialMediaPage({ sections = [] }) {
       <header className="social-page__topbar social-page__hero-reveal">
         <div className="social-page__topbar-left">
           <Link to="/" className="social-page__wordmark">
-            DIVYANSH SONI
+            {settings.brandName}
           </Link>
           <Link to="/" className="social-page__home-link">
             <span aria-hidden="true">←</span>
@@ -121,7 +203,7 @@ export default function SocialMediaPage({ sections = [] }) {
         </div>
 
         <div className="social-page__topbar-right">
-          <span className="social-page__year">PORTFOLIO / 2026</span>
+          <span className="social-page__year">{settings.portfolioYear}</span>
           <button
             type="button"
             className="social-page__menu-btn"
@@ -178,7 +260,7 @@ export default function SocialMediaPage({ sections = [] }) {
           <div className="social-page__hero-meta social-page__hero-reveal">
             <span>STRATEGY · CONTENT · COMMUNITY</span>
             <span className="social-page__sep" aria-hidden="true">/</span>
-            <span>JAIPUR, INDIA</span>
+            <span>{settings.locationLabel}</span>
           </div>
         </section>
 
@@ -221,115 +303,129 @@ export default function SocialMediaPage({ sections = [] }) {
           </div>
 
           <div className="social-page__work-layout">
-            {/* A. Flagship horizontal editorial feature — THE EVENTUM */}
-            <article className="social-page__case social-page__case--featured">
-              <div className="social-page__case-lead">
-                <div className="social-page__case-meta">
-                  <span className="social-page__case-index">01</span>
-                  <span className="social-page__case-role">SOCIAL MEDIA MANAGER</span>
-                </div>
-
-                <h3 className="social-page__case-title">THE EVENTUM</h3>
-                <p className="social-page__case-context">
-                  Campus event discovery and updates platform.
-                </p>
-
-                <div className="social-page__case-links">
-                  <a
-                    href="https://theeventum.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="social-page__ext-link social-page__ext-link--primary"
-                  >
-                    <span>VISIT WEBSITE</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                  <a
-                    href="https://www.instagram.com/the_eventum_/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="social-page__ext-link"
-                  >
-                    <span>INSTAGRAM @THE_EVENTUM_</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </div>
-
-              <div className="social-page__case-detail">
-                <p className="social-page__detail-label">FOCUS AREAS</p>
-                <p className="social-page__case-desc">
-                  Social media content, event communication, creative planning and audience
-                  engagement tailored around campus happenings and real-time updates.
-                </p>
-                <ul className="social-page__focus-tags" aria-label="The Eventum focus areas">
-                  <li>Social Media Content</li>
-                  <li>Event Communication</li>
-                  <li>Creative Planning</li>
-                  <li>Audience Engagement</li>
-                </ul>
-              </div>
-            </article>
-
-            {/* Asymmetric two-column pairing below */}
-            <div className="social-page__work-pair">
-              {/* B. Compact editorial column — YELORA TRAVELS */}
-              <article className="social-page__case social-page__case--compact">
-                <div className="social-page__case-meta">
-                  <span className="social-page__case-index">02</span>
-                  <span className="social-page__case-role">COMMUNITY &amp; SOCIAL MEDIA</span>
-                </div>
-
-                <h3 className="social-page__case-title">YELORA TRAVELS</h3>
-
-                <p className="social-page__case-desc">
-                  Community engagement, travel-related content and digital communication focused on
-                  clear destination storytelling and audience connection.
-                </p>
-
-                <ul className="social-page__focus-tags" aria-label="Yelora Travels focus areas">
-                  <li>Community Engagement</li>
-                  <li>Travel Content</li>
-                  <li>Digital Communication</li>
-                </ul>
-              </article>
-
-              {/* C. Outcome-noted editorial feature — TEMPLE TRUST */}
-              <article className="social-page__case social-page__case--reported">
-                <div className="social-page__case-meta">
-                  <span className="social-page__case-index">03</span>
-                  <span className="social-page__case-role">SOCIAL MEDIA &amp; CONTENT GROWTH</span>
-                </div>
-
-                <h3 className="social-page__case-title">TEMPLE TRUST</h3>
-
-                <p className="social-page__case-desc">
-                  Structured content planning, visual storytelling and regular publishing built to
-                  establish an authentic community presence from the ground up.
-                </p>
-
-                <div
-                  className="social-page__reported-box"
-                  aria-label="Reported page results for Temple Trust"
-                >
-                  <span className="social-page__reported-eyebrow">REPORTED PAGE RESULTS</span>
-                  <div className="social-page__reported-figures">
-                    <div>
-                      <strong>0 → 5K+</strong>
-                      <span>Followers reported</span>
-                    </div>
-                    <div>
-                      <strong>1M+</strong>
-                      <span>Reach reported</span>
-                    </div>
+            {featuredCase && (
+              <article className="social-page__case social-page__case--featured">
+                <div className="social-page__case-lead">
+                  <div className="social-page__case-meta">
+                    <span className="social-page__case-index">01</span>
+                    <span className="social-page__case-role">{featuredCase.role}</span>
                   </div>
-                  <p className="social-page__reported-note">
-                    Figures above reflect page results as reported for this work rather than
-                    independently audited analytics.
-                  </p>
+
+                  <h3 className="social-page__case-title">{featuredCase.title}</h3>
+                  {featuredCase.context && (
+                    <p className="social-page__case-context">{featuredCase.context}</p>
+                  )}
+
+                  {featuredCase.links?.length > 0 && (
+                    <div className="social-page__case-links">
+                      {featuredCase.links.map((linkItem) => (
+                        <a
+                          key={linkItem.url}
+                          href={linkItem.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`social-page__ext-link ${
+                            linkItem.primary ? 'social-page__ext-link--primary' : ''
+                          }`}
+                        >
+                          <span>{linkItem.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="social-page__case-detail">
+                  <p className="social-page__detail-label">FOCUS AREAS</p>
+                  <p className="social-page__case-desc">{featuredCase.description}</p>
+                  {featuredCase.services?.length > 0 && (
+                    <ul
+                      className="social-page__focus-tags"
+                      aria-label={`${featuredCase.title} focus areas`}
+                    >
+                      {featuredCase.services.map((tag) => (
+                        <li key={tag}>{tag}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </article>
-            </div>
+            )}
+
+            {secondaryCases.length > 0 && (
+              <div className="social-page__work-pair">
+                {secondaryCases.map((caseItem, idx) => {
+                  const hasMetrics = caseItem.metrics && caseItem.metrics.length > 0;
+                  return (
+                    <article
+                      key={caseItem.id || caseItem.slug || caseItem.title}
+                      className={`social-page__case ${
+                        hasMetrics ? 'social-page__case--reported' : 'social-page__case--compact'
+                      }`}
+                    >
+                      <div className="social-page__case-meta">
+                        <span className="social-page__case-index">
+                          {String(idx + 2).padStart(2, '0')}
+                        </span>
+                        <span className="social-page__case-role">{caseItem.role}</span>
+                      </div>
+
+                      <h3 className="social-page__case-title">{caseItem.title}</h3>
+                      <p className="social-page__case-desc">{caseItem.description}</p>
+
+                      {caseItem.links?.length > 0 && (
+                        <div className="social-page__case-links">
+                          {caseItem.links.map((linkItem) => (
+                            <a
+                              key={linkItem.url}
+                              href={linkItem.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="social-page__ext-link"
+                            >
+                              <span>{linkItem.label}</span>
+                              <span aria-hidden="true">↗</span>
+                            </a>
+                          ))}
+                        </div>
+                      )}
+
+                      {caseItem.services?.length > 0 && !hasMetrics && (
+                        <ul
+                          className="social-page__focus-tags"
+                          aria-label={`${caseItem.title} focus areas`}
+                        >
+                          {caseItem.services.map((srv) => (
+                            <li key={srv}>{srv}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {hasMetrics && (
+                        <div
+                          className="social-page__reported-box"
+                          aria-label={`Reported page results for ${caseItem.title}`}
+                        >
+                          <span className="social-page__reported-eyebrow">REPORTED PAGE RESULTS</span>
+                          <div className="social-page__reported-figures">
+                            {caseItem.metrics.map((metric) => (
+                              <div key={metric.label}>
+                                <strong>{metric.value}</strong>
+                                <span>{metric.label}</span>
+                              </div>
+                            ))}
+                          </div>
+                          {caseItem.metricsNote && (
+                            <p className="social-page__reported-note">{caseItem.metricsNote}</p>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
