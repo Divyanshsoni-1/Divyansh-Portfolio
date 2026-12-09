@@ -69,6 +69,12 @@ const websiteSettingSchema = new mongoose.Schema(
       trim: true,
       maxlength: 300,
     },
+    linkedinUrl: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 300,
+    },
     seoTitle: {
       type: String,
       default: 'Divyansh Soni — Photography, Social Media, Videography & Tech',
@@ -108,6 +114,7 @@ websiteSettingSchema.methods.toSafeJSON = function toSafeJSON() {
     capturesHandle: this.capturesHandle,
     capturesUrl: this.capturesUrl,
     githubUrl: this.githubUrl,
+    linkedinUrl: this.linkedinUrl,
     seoTitle: this.seoTitle,
     seoDescription: this.seoDescription,
     updatedAt: this.updatedAt,

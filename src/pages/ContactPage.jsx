@@ -16,6 +16,29 @@ import { useWebsiteSettings } from '../hooks/useWebsiteSettings';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import './ContactPage.css';
 
+function WhatsappIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 21l1.65-3.8A9 9 0 1 1 7.5 19.81L3 21z" />
+      <path
+        d="M16.2 14.3c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.3.1-.5.1-.1.2-.3.3-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4 0-.1-.5-1.3-.7-1.8-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.5 1 2.6c.1.2 1.8 2.8 4.4 3.9 2.2.9 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
+
 function InstagramIcon({ size = 18 }) {
   return (
     <svg
@@ -36,11 +59,55 @@ function InstagramIcon({ size = 18 }) {
   );
 }
 
+function LinkedinIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function GithubIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+      <path d="M9 18c-4.51 2-5-2-7-2" />
+    </svg>
+  );
+}
+
+function formatSocialDisplay(url) {
+  if (!url) return '';
+  return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '');
+}
+
 const CONTACT_EMAIL = 'divyanshsoni090@gmail.com';
 const CONTACT_PHONE_DISPLAY = '+91 77370 56319';
 const CONTACT_PHONE_HREF = 'tel:+917737056319';
+const WHATSAPP_URL = 'https://wa.me/917737056319';
 const INSTAGRAM_HANDLE = '@divyanshsonii__';
-const INSTAGRAM_URL = 'https://www.instagram.com/divyanshsonii__/';
 
 const ENQUIRY_TOPICS = [
   'Photography enquiries',
@@ -78,8 +145,45 @@ export default function ContactPage({ sections = [] }) {
   const activePhoneHref = activePhoneDisplay
     ? `tel:${activePhoneDisplay.replace(/\s+/g, '')}`
     : CONTACT_PHONE_HREF;
-  const activeInstagramHandle = settings.instagramHandle || INSTAGRAM_HANDLE;
-  const activeInstagramUrl = settings.instagramUrl || INSTAGRAM_URL;
+  const whatsappDigits = activePhoneDisplay.replace(/\D/g, '');
+  const activeWhatsappHref = whatsappDigits ? `https://wa.me/${whatsappDigits}` : WHATSAPP_URL;
+  const activeInstagramHandle = settings.instagramHandle?.trim() || INSTAGRAM_HANDLE;
+  const activeInstagramUrl = (settings.instagramUrl || '').trim();
+  const activeLinkedinUrl = (settings.linkedinUrl || '').trim();
+  const activeGithubUrl = (settings.githubUrl || '').trim();
+
+  const socialChannels = [
+    activeInstagramUrl
+      ? {
+          id: 'instagram',
+          label: 'INSTAGRAM',
+          value: activeInstagramHandle || formatSocialDisplay(activeInstagramUrl),
+          href: activeInstagramUrl,
+          ariaLabel: `Visit Instagram profile ${activeInstagramHandle || activeInstagramUrl}`,
+          icon: <InstagramIcon size={18} />,
+        }
+      : null,
+    activeLinkedinUrl
+      ? {
+          id: 'linkedin',
+          label: 'LINKEDIN',
+          value: formatSocialDisplay(activeLinkedinUrl),
+          href: activeLinkedinUrl,
+          ariaLabel: `Visit LinkedIn profile ${formatSocialDisplay(activeLinkedinUrl)}`,
+          icon: <LinkedinIcon size={18} />,
+        }
+      : null,
+    activeGithubUrl
+      ? {
+          id: 'github',
+          label: 'GITHUB',
+          value: formatSocialDisplay(activeGithubUrl),
+          href: activeGithubUrl,
+          ariaLabel: `Visit GitHub profile ${formatSocialDisplay(activeGithubUrl)}`,
+          icon: <GithubIcon size={18} />,
+        }
+      : null,
+  ].filter(Boolean);
 
   const formIdPrefix = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -382,39 +486,43 @@ export default function ContactPage({ sections = [] }) {
 
                 <li>
                   <a
-                    href={activePhoneHref}
+                    href={activeWhatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="contact-page__channel-card"
-                    aria-label={`Call ${activePhoneDisplay}`}
+                    aria-label={`Chat on WhatsApp at ${activePhoneDisplay}`}
                   >
                     <span className="contact-page__channel-icon" aria-hidden="true">
-                      <Phone size={18} strokeWidth={1.7} />
+                      <WhatsappIcon size={18} />
                     </span>
                     <span className="contact-page__channel-body">
-                      <span className="contact-page__channel-label">PHONE</span>
+                      <span className="contact-page__channel-label">WHATSAPP</span>
                       <span className="contact-page__channel-value">{activePhoneDisplay}</span>
                     </span>
                     <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
                   </a>
                 </li>
 
-                <li>
-                  <a
-                    href={activeInstagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-page__channel-card"
-                    aria-label={`Visit Instagram profile ${activeInstagramHandle}`}
-                  >
-                    <span className="contact-page__channel-icon" aria-hidden="true">
-                      <InstagramIcon size={18} />
-                    </span>
-                    <span className="contact-page__channel-body">
-                      <span className="contact-page__channel-label">INSTAGRAM</span>
-                      <span className="contact-page__channel-value">{activeInstagramHandle}</span>
-                    </span>
-                    <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
-                  </a>
-                </li>
+                {socialChannels.map(({ id, label, value, href, ariaLabel, icon }) => (
+                  <li key={id}>
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-page__channel-card"
+                      aria-label={ariaLabel}
+                    >
+                      <span className="contact-page__channel-icon" aria-hidden="true">
+                        {icon}
+                      </span>
+                      <span className="contact-page__channel-body">
+                        <span className="contact-page__channel-label">{label}</span>
+                        <span className="contact-page__channel-value">{value}</span>
+                      </span>
+                      <ArrowUpRight className="contact-page__channel-arrow" size={16} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -641,15 +749,6 @@ export default function ContactPage({ sections = [] }) {
 
       <footer className="contact-page__footer">
         <div className="contact-page__footer-links">
-          <a
-            href={activeInstagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="contact-page__footer-link"
-          >
-            <InstagramIcon size={13} />
-            <span>{activeInstagramHandle}</span>
-          </a>
           <a href={`mailto:${activeEmail}`} className="contact-page__footer-link">
             <Mail size={13} aria-hidden="true" />
             <span>{activeEmail}</span>

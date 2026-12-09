@@ -298,6 +298,7 @@ export const websiteSettingsSchema = z.object({
   capturesHandle: z.string().transform(cleanLine).optional().default(''),
   capturesUrl: optionalSafeExternalUrl.default(''),
   githubUrl: optionalSafeExternalUrl.default(''),
+  linkedinUrl: optionalSafeExternalUrl.default(''),
   seoTitle: z.string().transform(cleanLine).refine((v) => v.length >= 1 && v.length <= 160),
   seoDescription: z.string().transform(cleanMultiline).refine((v) => v.length >= 1 && v.length <= 320),
 });

@@ -341,7 +341,7 @@ describe('Phase 5 Complete Portfolio CMS API & Media Security', () => {
       headers: { Cookie: adminCookie },
     });
 
-    // 6. Website Settings update
+    // 6. Website Settings update (including linkedinUrl + validation)
     const currentSettings = await fetch(`${baseUrl}/api/admin/settings`, {
       headers: { Cookie: adminCookie },
     }).then((r) => r.json());
@@ -350,11 +350,40 @@ describe('Phase 5 Complete Portfolio CMS API & Media Security', () => {
       headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
       body: JSON.stringify({
         ...currentSettings.settings,
+        linkedinUrl: 'https://www.linkedin.com/in/divyansh-soni-test/',
         seoTitle: 'Divyansh Soni — Updated Studio Portfolio',
       }),
     });
     const updatedSettings = await updateSettingsRes.json();
     assert.equal(updateSettingsRes.status, 200);
     assert.equal(updatedSettings.settings.seoTitle, 'Divyansh Soni — Updated Studio Portfolio');
+    assert.equal(
+      updatedSettings.settings.linkedinUrl,
+      'https://www.linkedin.com/in/divyansh-soni-test/'
+    );
+
+    const reloadedAdminSettings = await fetch(`${baseUrl}/api/admin/settings`, {
+      headers: { Cookie: adminCookie },
+    }).then((r) => r.json());
+    assert.equal(
+      reloadedAdminSettings.settings.linkedinUrl,
+      'https://www.linkedin.com/in/divyansh-soni-test/'
+    );
+
+    const publicSettings = await fetch(`${baseUrl}/api/portfolio/settings`).then((r) => r.json());
+    assert.equal(
+      publicSettings.settings.linkedinUrl,
+      'https://www.linkedin.com/in/divyansh-soni-test/'
+    );
+
+    const invalidLinkedinRes = await fetch(`${baseUrl}/api/admin/settings`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+      body: JSON.stringify({
+        ...updatedSettings.settings,
+        linkedinUrl: 'javascript:alert(1)',
+      }),
+    });
+    assert.equal(invalidLinkedinRes.status, 400);
   });
 });

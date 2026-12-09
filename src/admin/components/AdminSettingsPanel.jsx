@@ -22,6 +22,7 @@ const INITIAL_SETTINGS = {
   capturesHandle: '',
   capturesUrl: '',
   githubUrl: '',
+  linkedinUrl: '',
   seoTitle: '',
   seoDescription: '',
 };
@@ -69,6 +70,7 @@ export default function AdminSettingsPanel({ onSessionExpired }) {
           capturesHandle: s.capturesHandle || '',
           capturesUrl: s.capturesUrl || '',
           githubUrl: s.githubUrl || '',
+          linkedinUrl: s.linkedinUrl || '',
           seoTitle: s.seoTitle || '',
           seoDescription: s.seoDescription || '',
         });
@@ -115,6 +117,7 @@ export default function AdminSettingsPanel({ onSessionExpired }) {
       capturesHandle: formState.capturesHandle,
       capturesUrl: formState.capturesUrl,
       githubUrl: formState.githubUrl,
+      linkedinUrl: formState.linkedinUrl,
       seoTitle: formState.seoTitle,
       seoDescription: formState.seoDescription,
     };
@@ -231,6 +234,11 @@ export default function AdminSettingsPanel({ onSessionExpired }) {
         <div className="adm-field adm-form-full">
           <label className="adm-field__label" htmlFor="set-gh">GitHub Profile URL</label>
           <input id="set-gh" className="adm-input" value={formState.githubUrl} onChange={(e) => setFormState((p) => ({ ...p, githubUrl: e.target.value }))} />
+        </div>
+
+        <div className="adm-field adm-form-full">
+          <label className="adm-field__label" htmlFor="set-linkedin">LinkedIn Profile URL</label>
+          <input id="set-linkedin" className="adm-input" value={formState.linkedinUrl} onChange={(e) => setFormState((p) => ({ ...p, linkedinUrl: e.target.value }))} />
         </div>
 
         <div className="adm-field adm-form-full">

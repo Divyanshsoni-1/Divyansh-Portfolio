@@ -24,6 +24,7 @@ export const DEFAULT_PUBLIC_SETTINGS = {
   capturesHandle: '@divzz_captures',
   capturesUrl: 'https://www.instagram.com/divzz_captures/',
   githubUrl: 'https://github.com/Divyanshsoni-1',
+  linkedinUrl: '',
   seoTitle: 'Divyansh Soni — Photography, Social Media, Videography & Tech',
   seoDescription:
     'Portfolio of Divyansh Soni — photography archives, social media management case studies, videography, and software projects.',
