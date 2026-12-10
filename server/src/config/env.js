@@ -67,6 +67,8 @@ export const env = {
   loginRateLimitMax: parsePositiveInt(process.env.LOGIN_RATE_LIMIT_MAX, 10),
   enquiryRateLimitWindowMs: parsePositiveInt(process.env.ENQUIRY_RATE_LIMIT_WINDOW_MS, 60 * 60 * 1000),
   enquiryRateLimitMax: parsePositiveInt(process.env.ENQUIRY_RATE_LIMIT_MAX, 10),
+  analyticsRateLimitWindowMs: parsePositiveInt(process.env.ANALYTICS_RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
+  analyticsRateLimitMax: parsePositiveInt(process.env.ANALYTICS_RATE_LIMIT_MAX, 240),
   sessionCookieName:
     typeof process.env.SESSION_COOKIE_NAME === 'string' && process.env.SESSION_COOKIE_NAME.trim()
       ? process.env.SESSION_COOKIE_NAME.trim()

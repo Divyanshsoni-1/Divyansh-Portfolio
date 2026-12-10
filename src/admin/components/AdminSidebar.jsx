@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
+  BarChart3,
   Briefcase,
   Camera,
   Cpu,
@@ -17,6 +18,7 @@ import { CMS_SECTIONS } from '../adminConfig';
 
 const SECTION_ICONS = {
   dashboard: LayoutDashboard,
+  analytics: BarChart3,
   enquiries: Mail,
   photography: Camera,
   'social-media': Share2,

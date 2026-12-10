@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { fetchAdminDashboardStats } from '../../api/cmsApi';
 import { CMS_SECTIONS, PORTFOLIO_OVERVIEW_IDS } from '../adminConfig';
+import AdminAnalyticsPanel from '../components/AdminAnalyticsPanel';
 import AdminEnquiriesPanel from '../components/AdminEnquiriesPanel';
 import AdminExperiencePanel from '../components/AdminExperiencePanel';
 import AdminPhotographyPanel from '../components/AdminPhotographyPanel';
@@ -400,6 +401,9 @@ export default function AdminDashboardPage() {
                 <p className="adm-welcome__subtitle">{activeSection.subtitle}</p>
               </header>
 
+              {activeSectionId === 'analytics' && (
+                <AdminAnalyticsPanel onSessionExpired={handleSessionExpired} />
+              )}
               {activeSectionId === 'enquiries' && (
                 <AdminEnquiriesPanel
                   initialSelectedId={selectedEnquiryId}

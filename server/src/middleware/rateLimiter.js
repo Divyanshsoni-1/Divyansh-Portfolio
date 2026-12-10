@@ -49,3 +49,19 @@ export const enquiryRateLimiter = rateLimit({
     });
   },
 });
+
+export const analyticsRateLimiter = rateLimit({
+  windowMs: env.analyticsRateLimitWindowMs,
+  limit: env.analyticsRateLimitMax,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler(_req, res) {
+    res.status(429).json({
+      success: false,
+      error: {
+        code: 'ANALYTICS_RATE_LIMIT_EXCEEDED',
+        message: 'Too many analytics events. Please try again later.',
+      },
+    });
+  },
+});

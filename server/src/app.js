@@ -7,6 +7,7 @@ import { apiRateLimiter } from './middleware/rateLimiter.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import adminEnquiryRoutes from './routes/adminEnquiryRoutes.js';
 import adminPortfolioRoutes from './routes/adminPortfolioRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import enquiryRoutes from './routes/enquiryRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
@@ -29,6 +30,7 @@ export function createApp() {
 
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
+  app.use('/api/analytics', analyticsRoutes);
   app.use('/api/enquiries', enquiryRoutes);
   app.use('/api/portfolio', publicPortfolioRoutes);
   app.use('/api/admin/enquiries', adminEnquiryRoutes);

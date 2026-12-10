@@ -11,9 +11,13 @@ function buildQuery(paramsObj = {}) {
   return str ? `?${str}` : '';
 }
 
-// Dashboard
+// Dashboard & Analytics
 export function fetchAdminDashboardStats() {
   return apiRequest('/api/admin/dashboard', { method: 'GET' });
+}
+
+export function fetchAdminAnalyticsOverview(filters = {}) {
+  return apiRequest(`/api/admin/analytics/overview${buildQuery(filters)}`, { method: 'GET' });
 }
 
 // Photography

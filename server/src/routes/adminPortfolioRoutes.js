@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getAdminAnalyticsOverview } from '../controllers/analyticsController.js';
 import { getAdminDashboardStats } from '../controllers/dashboardController.js';
 import {
   createAdminPhoto,
@@ -53,8 +54,9 @@ adminPortfolioRoutes.use((_req, res, next) => {
 
 adminPortfolioRoutes.use(requireAuth, requireAdmin);
 
-// Dashboard stats & media capabilities
+// Dashboard stats, analytics & media capabilities
 adminPortfolioRoutes.get('/dashboard', getAdminDashboardStats);
+adminPortfolioRoutes.get('/analytics/overview', getAdminAnalyticsOverview);
 adminPortfolioRoutes.get('/media/status', (_req, res) => {
   res.status(200).json({
     success: true,

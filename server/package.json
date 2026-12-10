@@ -13,7 +13,7 @@
     "start": "node src/server.js",
     "bootstrap:admin": "node src/scripts/bootstrapAdmin.js",
     "seed:portfolio": "node src/scripts/seedPortfolio.js",
-    "test": "node --test tests/auth.test.js tests/enquiries.test.js tests/portfolio.test.js",
+    "test": "node --test tests/auth.test.js tests/enquiries.test.js tests/portfolio.test.js tests/analytics.test.js",
     "check": "node --check src/server.js && node --check src/app.js && node --check src/scripts/bootstrapAdmin.js && node --check src/scripts/seedPortfolio.js"
   },
   "dependencies": {

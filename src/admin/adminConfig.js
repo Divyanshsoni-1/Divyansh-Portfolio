@@ -71,9 +71,18 @@ export const CMS_SECTIONS = [
     statusLabel: 'CMS Connected',
     publicPath: '/about',
   },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    code: '09',
+    subtitle: 'Anonymous visitor telemetry, top pages, traffic sources, and engagement trends.',
+    statusLabel: 'Live Metrics',
+    publicPath: '/',
+  },
 ];
 
 export const PORTFOLIO_OVERVIEW_IDS = [
+  'analytics',
   'photography',
   'social-media',
   'videography',

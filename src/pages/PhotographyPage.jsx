@@ -14,6 +14,7 @@ import {
 } from '../data/photographyCatalog';
 import CreativeIndexDrawer from '../components/CreativeIndexDrawer';
 import PhotoLightbox from '../components/PhotoLightbox';
+import { trackCategoryView } from '../utils/analyticsTracker';
 import './PhotographyPage.css';
 
 const transformPublicPhotos = (res) =>
@@ -201,18 +202,33 @@ export default function PhotographyPage({ sections = [] }) {
     return () => ctx.revert();
   }, [selectedCategory, selectedSubcategory]);
 
+  const trackCategorySelection = (categoryId, subcategoryId = null) => {
+    if (!categoryId || categoryId === 'all') return;
+    const cat = MAIN_ARCHIVE_CATEGORIES.find((item) => item.id === categoryId);
+    const baseLabel = cat?.displayName || categoryId;
+    const sub = subcategoryId && cat?.subcategories?.find((s) => s.id === subcategoryId);
+    trackCategoryView({
+      path: '/photography',
+      category: subcategoryId ? `${categoryId}:${subcategoryId}` : categoryId,
+      categoryLabel: sub ? `${baseLabel} · ${sub.label}` : baseLabel,
+    });
+  };
+
   const handleSelectCategory = (categoryId) => {
     setSelectedCategory(categoryId);
     setSelectedSubcategory(null);
+    trackCategorySelection(categoryId);
   };
 
   const handleSelectSubcategory = (subcategoryId) => {
     setSelectedSubcategory(subcategoryId);
+    trackCategorySelection(selectedCategory, subcategoryId);
   };
 
   const handleQuickJump = (categoryId) => {
     setSelectedCategory(categoryId);
     setSelectedSubcategory(null);
+    trackCategorySelection(categoryId);
   };
 
   const handleOpenGalleryPhoto = (index) => {

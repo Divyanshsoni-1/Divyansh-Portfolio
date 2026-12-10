@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Routes, Route, NavLink, useLocation } from "react-router-dom";
 import HomeHero from "./components/HomeHero";
 import PhotographyPage from "./pages/PhotographyPage";
@@ -10,6 +10,7 @@ import TechPage from "./pages/TechPage";
 import ExperiencePage from "./pages/ExperiencePage";
 import SkillsPage from "./pages/SkillsPage";
 import AdminRouteFallback from "./admin/components/AdminRouteFallback";
+import { trackPageView } from "./utils/analyticsTracker";
 import "./App.css";
 
 const AdminRoutes = lazy(() => import("./admin/AdminRoutes"));
@@ -27,7 +28,14 @@ const sections = [
 ];
 
 function AppShell() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+      return;
+    }
+    trackPageView(pathname, search);
+  }, [pathname, search]);
 
   if (pathname === "/") {
     return (
